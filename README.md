@@ -1,5 +1,16 @@
 # Bayesian Black-Box Optimisation (BBO) Capstone (bbo-capstone)
 
+
+---
+
+### Standardized Documentation & Governance Artifacts
+* **Datasheet for the Dataset (Mini-lesson 21.1):** [`DATASHEET.md`](DATASHEET.md) - Standardized dataset documentation covering motivation, composition, collection, preprocessing, and maintenance (Gebru et al., 2021).
+* **Model Card (Mini-lesson 21.2):** [`MODEL_CARD.md`](MODEL_CARD.md) - Full model specification detailing architecture, intended use, multi-round strategy evolution, empirical residual metrics, and limitations (Mitchell et al., 2019).
+* **Master Evaluation Tracker:** [`capstone_bbo_master_tracker.xlsx`](capstone_bbo_master_tracker.xlsx) - Tabular evaluation audit trail and prediction residual tracking.
+* **Interactive Google Colab Notebook:** [`bbo_capstone_colab_notebook.ipynb`](bbo_capstone_colab_notebook.ipynb) - One-click runnable pipeline.
+
+---
+
 ## 1. Executive Non-Technical Summary (~100 Words)
 
 This project tackles a high-stakes machine learning challenge: optimizing eight complex, unknown black-box systems under severe evaluation constraints. Each system simulates an expensive real-world process—such as contamination detection, biomedical therapeutic formulation, warehouse logistics, and automated neural network hyperparameter tuning—where physical testing is costly, noisy, or resource-intensive. Rather than relying on inefficient trial-and-error, we implemented Bayesian optimization using Gaussian Process surrogates and intelligent acquisition functions (Upper Confidence Bound and Expected Improvement). Across weekly iterations, this data-driven framework methodically balanced exploring uncertain spaces with exploiting high-performing coordinates, discovering all-time record outputs across multiple systems, including nearly tripling the chemical manufacturing yield.
@@ -120,73 +131,27 @@ Fitting standard linear models (y = w^T x + b) to these black-box functions seve
 
 ---
 
-## 6. Datasheet for the Dataset
+---
 
-### 6.1 Motivation
-* Purpose: Provide standardized benchmark datasets simulating physical and computational black-box optimization challenges.
-* Creators: Imperial College London / Emeritus Machine Learning & AI Programme Faculty.
+## 6. Datasheet for the Dataset (Standardized Documentation)
+The complete dataset documentation is formally compiled in [`DATASHEET.md`](DATASHEET.md) in accordance with the Gebru et al. (2021) framework and Mini-lesson 21.1:
+* **Motivation:** High-stakes benchmarking of sample-efficient active learning under severe query scarcity.
+* **Composition:** Eight multivariable tabular subsets (N_0 = 10 to 40, cumulative N = 19 to 49, total 255 observations).
+* **Collection Process:** 10 weekly iterations of Bayesian optimization using Anisotropic Gaussian Processes and Expected Improvement.
+* **Preprocessing & Usage:** Sign negation for minimization tasks, unit hypercube normalization [0, 1]^d, and residual error tracking.
+* **Distribution & Maintenance:** Hosted on GitHub under open-source MIT License; maintained by author.
 
-### 6.2 Composition
-* Instances: 8 distinct datasets corresponding to Functions 1 through 8. Initial observation counts:
-  N_0 = 10 (F1, F2), N_0 = 15 (F3), N_0 = 30 (F4), N_0 = 20 (F5, F6), N_0 = 30 (F7), N_0 = 40 (F8).
-* Data Fields: Feature vectors x in [0, 1]^d and scalar target response y in R.
-* Confidentiality & Noise: Internal analytical functions are undisclosed. Data contains heteroscedastic noise and penalty clipping.
-
-### 6.3 Preprocessing & Storage
-* File Formats: Stored as binary NumPy arrays (initial_inputs.npy, initial_outputs.npy).
-* Accumulation: In accordance with the BBO protocol, newly returned weekly portal evaluations are appended row-wise.
+For full details, please refer directly to [`DATASHEET.md`](DATASHEET.md).
 
 ---
 
-## 7. Model Card: Bayesian Optimization Surrogate Engine
+## 7. Model Card: Bayesian Optimization Surrogate Engine (TR-BO-GP)
+The comprehensive model governance card is formally compiled in [`MODEL_CARD.md`](MODEL_CARD.md) following the Mitchell et al. (2019) framework and Mini-lesson 21.2:
+* **Model Overview:** TR-BO-GP v2.4 (Trust-Region Bayesian Optimizer with ARD Gaussian Processes).
+* **Intended Use:** Sample-efficient black-box maximization, deep learning hyperparameter optimization, and low-budget active learning.
+* **Strategy Evolution:** Evolved across three distinct phases: (1) Global Space-Filling Exploration (Weeks 1-3), (2) Gradient & Boundary Discovery (Weeks 4-6), and (3) Local Trust-Region BO & Boundary Clamping (Weeks 7-10).
+* **Empirical Benchmarks:** Achieved five all-time global records in Cycle 9, closing to within floating-point zero on Function 1, quadrupling yield to 4440.48 on Function 5, breaking 2.50 on Function 7, and reaching 9.9419 on Function 8.
+* **Residual Prediction Accuracy:** Sub-0.02 residual errors on high-dimensional surfaces (e.g., 0.0100 residual on 8D Function 8).
+* **Assumptions & Limitations:** Smoothness via Matern 5/2, cubic scaling O(N^3), and risk of local entrapment under small sample sizes.
 
-### 7.1 Model Details
-* Architecture: Gaussian Process Regressor (scikit-learn).
-* Kernel Specification: Anisotropic Matern 5/2 with Automatic Relevance Determination (ARD) plus White Noise Kernel.
-* Optimizer: L-BFGS-B with 25 random restarts for marginal log-likelihood maximization.
-
-### 7.2 Intended Use
-* Primary Task: Active query point selection for expensive black-box function maximization.
-* Out-of-Scope Use: Extrapolation far beyond the normalized unit hypercube [0, 1]^d, or real-time sub-millisecond inference on streaming sensor data.
-
-### 7.3 Performance Metrics & Quantitative Residuals
-Surrogate accuracy is benchmarked weekly via prediction residuals e = |y_actual - mu| and Mean Absolute Error (MAE):
-* Week 1 Mean Absolute Error: 1.7946 across all models.
-* Key Residual Insights: Surrogates demonstrated sub-0.05 residual accuracy on Functions 1, 3, and 7, while highlighting rapid gradient escalation on Function 5 (3044.75 actual vs. 1180.83 predicted), triggering adaptive trust-region recalibration.
-
-### 7.4 Model Limitations & Failure Modes
-1. Curse of Dimensionality: In 8D (Function 8), sample density remains sparse relative to volume (2^8 = 256 hyper-corners), risking false correlations across uninformative features.
-2. Cubic Computational Complexity: GP inversion scales as O(N^3), which is efficient for N <= 100 but requires sparse variational approximations if scaled to thousands of evaluations.
-3. Severe Non-Stationarity: Surfaces with discontinuous penalty drops (Function 1 and Function 6) can violate the stationary covariance assumption, requiring conservative length-scale bounds.
-
----
-
-## 8. Repository Structure & Reproducibility Guide
-
-### 8.1 Directory Layout
-
-```text
-bbo-capstone/
-|-- README.md                                <- Complete Project Documentation & Rubric Deliverable
-|-- capstone_bayesian_optimization.py        <- Executable, modular Python BO Pipeline
-|-- capstone_bayesian_optimization.ipynb     <- Interactive Google Colab / Jupyter Notebook
-|-- capstone_bbo_master_tracker.xlsx         <- Excel Master Tracker with Formulas & Logs
-|-- requirements.txt                         <- Reproducible Python Dependencies
-|-- .gitignore                               <- Git Ignore Rules for Python / Jupyter
-+-- LICENSE                                  <- MIT Open-Source License
-```
-
-### 8.2 Installation & Setup
-1. Clone the repository:
-   git clone <repository-url>
-   cd bbo-capstone
-2. Install dependencies:
-   pip install -r requirements.txt
-
----
-
-## 9. Author & Programme Information
-* Programme: Imperial College London - Professional Certificate in Machine Learning & Artificial Intelligence
-* Module: Stage 2 Capstone Component 14.2 (Documentation & Portfolio Deliverable)
-* Author: Capstone Project Participant
-* Date: October 2026
+For full details, please refer directly to [`MODEL_CARD.md`](MODEL_CARD.md).
