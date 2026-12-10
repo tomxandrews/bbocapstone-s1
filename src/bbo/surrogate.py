@@ -9,18 +9,23 @@ from sklearn.gaussian_process import GaussianProcessRegressor
 from sklearn.gaussian_process.kernels import ConstantKernel, Matern, WhiteKernel
 
 
-def make_kernel(dim: int, nu: float = 2.5):
+def make_kernel(dim: int, nu: float = 2.5, max_noise: float | None = None):
+    """ARD Matern + white noise. `max_noise` caps the noise sd as a fraction of the output sd
+    (e.g. 0.01 = at most 1%); None lets the noise be fitted freely up to the full output sd."""
+    hi = 1.0 if max_noise is None else float(max_noise) ** 2      # variance, standardised units
+    lo = min(1e-8, hi / 10)
     return (ConstantKernel(1.0, (1e-3, 1e3))
             * Matern(length_scale=np.full(dim, 0.3), length_scale_bounds=(1e-2, 1e2), nu=nu)
-            + WhiteKernel(1e-3, (1e-8, 1.0)))
+            + WhiteKernel(min(1e-3, hi / 2), (lo, hi)))
 
 
 class Surrogate:
     """Fits on standardised y; predictions come back in the original units."""
 
-    def __init__(self, dim: int, nu: float = 2.5, n_restarts: int = 10, seed: int = 0):
+    def __init__(self, dim: int, nu: float = 2.5, n_restarts: int = 10, seed: int = 0,
+                 max_noise: float | None = None):
         self.dim = dim
-        self.gp = GaussianProcessRegressor(make_kernel(dim, nu), normalize_y=True,
+        self.gp = GaussianProcessRegressor(make_kernel(dim, nu, max_noise), normalize_y=True,
                                            n_restarts_optimizer=n_restarts, random_state=seed)
 
     def fit(self, X, y) -> "Surrogate":

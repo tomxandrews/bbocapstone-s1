@@ -21,9 +21,69 @@ from .surrogate import Surrogate
 CONFIG_PATH = Path(__file__).with_name("config.yaml")
 
 
+ACQUISITIONS = {"ucb", "ei", "max_mean", "max_sd", "maximin"}
+KEYS = {"acquisition", "reason", "beta", "xi_frac", "trust_region", "fixed", "bounds", "max_noise"}
+ONLY_FOR = {"beta": "ucb", "xi_frac": "ei"}
+
+
+def validate_config(cfg: dict) -> dict:
+    """Raise ValueError on anything config.yaml should not contain, so a typo can't be silently ignored."""
+    errs = []
+    if not isinstance(cfg, dict) or set(cfg) != set(DIMS):
+        raise ValueError(f"config must have exactly the functions {sorted(DIMS)}, got {sorted(cfg or [])}")
+    for fid, c in cfg.items():
+        dim, where = DIMS[fid], f"function {fid}"
+        if not isinstance(c, dict):
+            errs.append(f"{where}: expected a mapping")
+            continue
+        for k in sorted(set(c) - KEYS):
+            errs.append(f"{where}: unknown key {k!r} (allowed: {', '.join(sorted(KEYS))})")
+        acq = c.get("acquisition")
+        if acq not in ACQUISITIONS:
+            errs.append(f"{where}: acquisition must be one of {sorted(ACQUISITIONS)}, got {acq!r}")
+        for k, a in ONLY_FOR.items():
+            if k in c and acq != a:
+                errs.append(f"{where}: {k!r} only applies to acquisition {a!r}")
+        if not str(c.get("reason", "")).strip():
+            errs.append(f"{where}: every function needs a written reason")
+        if "beta" in c and not float(c["beta"]) >= 0:
+            errs.append(f"{where}: beta must be >= 0")
+        if "xi_frac" in c and not float(c["xi_frac"]) >= 0:
+            errs.append(f"{where}: xi_frac must be >= 0")
+        if "max_noise" in c and not 0 < float(c["max_noise"]) <= 1:
+            errs.append(f"{where}: max_noise must be in (0, 1]")
+        if "bounds" in c:
+            b = c["bounds"]
+            if not (isinstance(b, list) and len(b) == 2 and 0 <= b[0] < b[1] <= 1):
+                errs.append(f"{where}: bounds must be [lo, hi] with 0 <= lo < hi <= 1")
+        tr = c.get("trust_region")
+        if tr is not None:
+            if not isinstance(tr, dict) or set(tr) - {"centre", "radius"} or "radius" not in tr:
+                errs.append(f"{where}: trust_region takes radius and optional centre")
+            else:
+                if tr.get("centre", "best_mean") not in {"best_mean", "best_observed"}:
+                    errs.append(f"{where}: trust_region centre must be best_mean or best_observed")
+                r = np.atleast_1d(np.asarray(tr["radius"], float))
+                if r.size not in (1, dim) or not np.all(r > 0):
+                    errs.append(f"{where}: trust_region radius must be > 0, one value or {dim}")
+        for i, v in (c.get("fixed") or {}).items():
+            if not (isinstance(i, int) and 0 <= i < dim):
+                errs.append(f"{where}: fixed index {i!r} out of range 0-{dim - 1} (indices are 0-based)")
+            if not LOWER <= float(v) <= UPPER:
+                errs.append(f"{where}: fixed value {v} outside [{LOWER}, {UPPER}]")
+    if errs:
+        raise ValueError("config.yaml problems:\n  " + "\n  ".join(errs))
+    return cfg
+
+
 def load_config(path: Path | str = CONFIG_PATH) -> dict:
     with open(path) as f:
-        return yaml.safe_load(f)
+        return validate_config(yaml.safe_load(f))
+
+
+def model_options(cfg: dict) -> dict:
+    """Surrogate keyword arguments from one function's config entry."""
+    return {"max_noise": cfg["max_noise"]} if "max_noise" in cfg else {}
 
 
 def search_box(cfg: dict, model: Surrogate, X: np.ndarray, y: np.ndarray) -> np.ndarray:
@@ -67,7 +127,7 @@ def _score_fn(cfg: dict, model: Surrogate, X: np.ndarray, y: np.ndarray):
 def suggest(fid: int, cfg: dict, X: np.ndarray, y: np.ndarray, seed: int = 0,
             n_candidates: int = 4096, n_starts: int = 10) -> dict:
     dim = DIMS[fid]
-    model = Surrogate(dim, seed=seed).fit(X, y)
+    model = Surrogate(dim, seed=seed, **model_options(cfg)).fit(X, y)
     box = search_box(cfg, model, X, y)
     score = _score_fn(cfg, model, X, y)
 
