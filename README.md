@@ -7,7 +7,7 @@
 * **Datasheet for the Dataset (Mini-lesson 21.1):** [`DATASHEET.md`](DATASHEET.md) - Standardized dataset documentation covering motivation, composition, collection, preprocessing, and maintenance (Gebru et al., 2021).
 * **Model Card (Mini-lesson 21.2):** [`MODEL_CARD.md`](MODEL_CARD.md) - Full model specification detailing architecture, intended use, multi-round strategy evolution, empirical residual metrics, and limitations (Mitchell et al., 2019).
 * **Master Evaluation Tracker:** [`capstone_bbo_master_tracker.xlsx`](capstone_bbo_master_tracker.xlsx) - Tabular evaluation audit trail and prediction residual tracking.
-* **Interactive Google Colab Notebook:** [`bbo_capstone_colab_notebook.ipynb`](bbo_capstone_colab_notebook.ipynb) - One-click runnable pipeline.
+* **Interactive Google Colab Notebook:** [`bbo_capstone_colab_notebook.ipynb.json`](bbo_capstone_colab_notebook.ipynb.json) - One-click runnable pipeline.
 
 ---
 

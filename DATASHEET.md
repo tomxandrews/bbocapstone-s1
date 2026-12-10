@@ -96,7 +96,7 @@ The complete dataset is published and version-controlled on GitHub in the public
 Key data files include:
 * `data_manager.py`: Programmatic interface providing `get_dataset(function_id, up_to_week)`.
 * `capstone_bbo_master_tracker.xlsx`: Master tabular workbook containing inputs, outputs, forecasts, and residuals.
-* `bbo_capstone_colab_notebook.ipynb`: Interactive Google Colab notebook reproducing all data and results.
+* `bbo_capstone_colab_notebook.ipynb.json`: Interactive Google Colab notebook reproducing all data and results.
 
 ### What are the terms of use and licensing?
 Distributed under the open-source **MIT License**, permitting academic, educational, and commercial reuse with attribution.

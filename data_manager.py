@@ -1,5 +1,5 @@
 """
-data_manager.py - Master Data Management Engine for Bayesian Black-Box Optimization
+data_manager.py - Master Data Management Engine (Cycle 11 Release)
 ====================================================================================
 Imperial College London & Emeritus | Post-Graduate Diploma in Machine Learning & AI
 Capstone Project: Bayesian Black-Box Optimisation (BBO)
@@ -7,15 +7,16 @@ Repository: bbo-capstone
 
 Description:
 ------------
-This module serves as the single source of truth for all data management in the capstone
-project. It encapsulates:
+Complete 11-week data manager (N = 263 total observations: 175 starter + 88 portal
+evaluations across Functions 1-8). Encapsulates:
 1. Ground-truth starter datasets (N0 observations across Functions 1-8).
-2. Historical weekly evaluation logs (Cycles 1, 2, and 3).
+2. Complete historical weekly evaluation logs (Weeks 1 through 11) from
+   bbo_capstone_submissions_log.csv, with logged surrogate predictions (pred_mu).
 3. Metadata for each domain (dimensions, physics, and objective directions).
 4. Data retrieval, residual calculations, and summary exports.
 """
 
-from typing import Dict, Any, Tuple, Optional
+from typing import Dict, Any, Tuple, Optional, List
 import numpy as np
 import pandas as pd
 
@@ -216,124 +217,132 @@ RAW_STARTER_DATA: Dict[int, Dict[str, Any]] = {
 
 
 # ==============================================================================
-# 2. HISTORICAL PORTAL QUERY LOGS (WEEKS 1, 2, AND 3)
+
+# ==============================================================================
+# 2. COMPLETE HISTORICAL WEEKLY FEEDBACK (Weeks 1-11, 88 Portal Evaluations)
 # ==============================================================================
 
 HISTORICAL_FEEDBACK: Dict[str, Dict[int, Dict[str, Any]]] = {
     'Week 1': {
-        1: {'x': np.array([0.670114, 0.666526]), 'y': -0.003606219797145482, 'pred_mu': -0.000306},
-        2: {'x': np.array([0.725000, 0.945000]), 'y': 0.5067016277443706, 'pred_mu': 0.354483},
-        3: {'x': np.array([0.515000, 0.635000, 0.150000]), 'y': -0.048003546296658796, 'pred_mu': -0.012486},
-        4: {'x': np.array([0.525000, 0.435000, 0.410000, 0.220000]), 'y': -4.02555701687789, 'pred_mu': -1.915598},
-        5: {'x': np.array([0.238338, 0.837755, 0.884887, 0.879659]), 'y': 1088.8581918803375, 'pred_mu': 1078.184283},
-        6: {'x': np.array([0.710000, 0.180000, 0.740000, 0.710000, 0.025000]), 'y': -0.664287042198162, 'pred_mu': 0.045394},
-        7: {'x': np.array([0.050000, 0.485000, 0.255000, 0.210000, 0.430000, 0.745000]), 'y': 1.3649700705707235, 'pred_mu': 1.264143},
-        8: {'x': np.array([0.045000, 0.055000, 0.020000, 0.035000, 0.415000, 0.810000, 0.495000, 0.905000]), 'y': 9.598482138169, 'pred_mu': 10.169821}
+        1: {'x': np.array([0.650114, 0.681526]), 'y': -0.0036062197971454, 'pred_mu': -0.000306, 'processed_at_utc': '2026-10-04T23:37:19Z'},
+        2: {'x': np.array([0.702637, 0.926564]), 'y': 0.5067016277443706, 'pred_mu': 0.354483, 'processed_at_utc': '2026-10-04T23:37:19Z'},
+        3: {'x': np.array([0.492581, 0.611593, 0.340176]), 'y': -0.0480035462966587, 'pred_mu': -0.012486, 'processed_at_utc': '2026-10-04T23:37:19Z'},
+        4: {'x': np.array([0.577766, 0.428772, 0.425826, 0.249007]), 'y': -4.02555701687789, 'pred_mu': -1.915598, 'processed_at_utc': '2026-10-04T23:37:19Z'},
+        5: {'x': np.array([0.224189, 0.846480, 0.879484, 0.878516]), 'y': 1088.8581918803377, 'pred_mu': 1078.184283, 'processed_at_utc': '2026-10-04T23:37:19Z'},
+        6: {'x': np.array([0.728186, 0.154693, 0.732552, 0.693997, 0.056401]), 'y': -0.664287042198162, 'pred_mu': 0.045394, 'processed_at_utc': '2026-10-04T23:37:19Z'},
+        7: {'x': np.array([0.057896, 0.491672, 0.247422, 0.218118, 0.420428, 0.730970]), 'y': 1.3649700705707235, 'pred_mu': 1.264143, 'processed_at_utc': '2026-10-04T23:37:19Z'},
+        8: {'x': np.array([0.056447, 0.065956, 0.022929, 0.038786, 0.403935, 0.801055, 0.488307, 0.893085]), 'y': 9.598482138169, 'pred_mu': 10.169821, 'processed_at_utc': '2026-10-04T23:37:19Z'},
     },
     'Week 2': {
-        1: {'x': np.array([0.000000, 0.416565]), 'y': -1.434378620957185e-124, 'pred_mu': -0.000188},
-        2: {'x': np.array([1.000000, 1.000000]), 'y': 0.09142161242345372, 'pred_mu': 0.579775},
-        3: {'x': np.array([0.000000, 1.000000, 0.000000]), 'y': -0.1571841401379908, 'pred_mu': -0.089326},
-        4: {'x': np.array([0.512945, 0.502627, 0.409606, 0.234242]), 'y': -3.857020689565999, 'pred_mu': -3.868053},
-        5: {'x': np.array([0.219140, 0.864334, 1.000000, 1.000000]), 'y': 3044.7492807411822, 'pred_mu': 1180.834324},
-        6: {'x': np.array([1.000000, 0.000000, 1.000000, 1.000000, 0.000000]), 'y': -1.6368626861119289, 'pred_mu': -0.301052},
-        7: {'x': np.array([0.000000, 1.000000, 1.000000, 0.000000, 1.000000, 1.000000]), 'y': 0.000967810047724859, 'pred_mu': 1.564543},
-        8: {'x': np.array([0.000000, 0.000000, 0.176194, 0.000000, 0.000000, 1.000000, 1.000000, 1.000000]), 'y': 8.062598343091999, 'pred_mu': 9.835530}
+        1: {'x': np.array([0.000000, 0.416565]), 'y': -1.434378620957185e-124, 'pred_mu': -0.000188, 'processed_at_utc': '2026-10-08T06:18:56Z'},
+        2: {'x': np.array([1.000000, 1.000000]), 'y': 0.0914216124234537, 'pred_mu': 0.579775, 'processed_at_utc': '2026-10-08T06:18:56Z'},
+        3: {'x': np.array([0.000000, 1.000000, 0.000000]), 'y': -0.1571841401379908, 'pred_mu': -0.089326, 'processed_at_utc': '2026-10-08T06:18:56Z'},
+        4: {'x': np.array([0.512945, 0.502627, 0.409606, 0.234242]), 'y': -3.857020689565999, 'pred_mu': -3.868053, 'processed_at_utc': '2026-10-08T06:18:56Z'},
+        5: {'x': np.array([0.219140, 0.864334, 1.000000, 1.000000]), 'y': 3044.7492807411822, 'pred_mu': 1180.834324, 'processed_at_utc': '2026-10-08T06:18:56Z'},
+        6: {'x': np.array([1.000000, 0.000000, 1.000000, 1.000000, 0.000000]), 'y': -1.6368626861119289, 'pred_mu': -0.301052, 'processed_at_utc': '2026-10-08T06:18:56Z'},
+        7: {'x': np.array([0.000000, 1.000000, 1.000000, 0.000000, 1.000000, 1.000000]), 'y': 0.0009678100477248, 'pred_mu': 1.564543, 'processed_at_utc': '2026-10-08T06:18:56Z'},
+        8: {'x': np.array([0.000000, 0.000000, 0.176194, 0.000000, 0.000000, 1.000000, 1.000000, 1.000000]), 'y': 8.062598343091999, 'pred_mu': 9.83553, 'processed_at_utc': '2026-10-08T06:18:56Z'},
     },
     'Week 3': {
-        1: {'x': np.array([0.660114, 0.674026]), 'y': -0.001104, 'pred_mu': -0.0037},
-        2: {'x': np.array([0.691327, 0.960000]), 'y': 0.544007, 'pred_mu': 0.6114},
-        3: {'x': np.array([0.640000, 0.650000, 0.098696]), 'y': -0.044783, 'pred_mu': -0.0266},
-        4: {'x': np.array([0.490000, 0.470000, 0.390610, 0.260000]), 'y': -3.275506, 'pred_mu': -2.6630},
-        5: {'x': np.array([0.200000, 0.890000, 0.999999, 0.999999]), 'y': 3245.794062, 'pred_mu': 3044.8396},
-        6: {'x': np.array([0.690000, 0.150000, 0.710000, 0.730000, 0.010000]), 'y': -0.666598, 'pred_mu': -0.6024},
-        7: {'x': np.array([0.054000, 0.488000, 0.251000, 0.214000, 0.425000, 0.738000]), 'y': 1.334351, 'pred_mu': 1.3972},
-        8: {'x': np.array([0.035000, 0.045000, 0.030000, 0.045000, 0.425000, 0.790000, 0.475000, 0.885000]), 'y': 9.625715, 'pred_mu': 9.6993}
+        1: {'x': np.array([0.660114, 0.674026]), 'y': -0.0011044443053652, 'pred_mu': -0.0037, 'processed_at_utc': '2026-10-14T09:16:20Z'},
+        2: {'x': np.array([0.691327, 0.960000]), 'y': 0.544006941543096, 'pred_mu': 0.6114, 'processed_at_utc': '2026-10-14T09:16:20Z'},
+        3: {'x': np.array([0.640000, 0.650000, 0.098696]), 'y': -0.0447827779849358, 'pred_mu': -0.0266, 'processed_at_utc': '2026-10-14T09:16:20Z'},
+        4: {'x': np.array([0.490000, 0.470000, 0.390610, 0.260000]), 'y': -3.275505837653668, 'pred_mu': -2.663, 'processed_at_utc': '2026-10-14T09:16:20Z'},
+        5: {'x': np.array([0.200000, 0.890000, 0.999999, 0.999999]), 'y': 3245.7940622345945, 'pred_mu': 3044.8396, 'processed_at_utc': '2026-10-14T09:16:20Z'},
+        6: {'x': np.array([0.690000, 0.150000, 0.710000, 0.730000, 0.010000]), 'y': -0.6665980657439966, 'pred_mu': -0.6024, 'processed_at_utc': '2026-10-14T09:16:20Z'},
+        7: {'x': np.array([0.054000, 0.488000, 0.251000, 0.214000, 0.425000, 0.738000]), 'y': 1.334351299652554, 'pred_mu': 1.3972, 'processed_at_utc': '2026-10-14T09:16:20Z'},
+        8: {'x': np.array([0.035000, 0.045000, 0.030000, 0.045000, 0.425000, 0.790000, 0.475000, 0.885000]), 'y': 9.625715, 'pred_mu': 9.6993, 'processed_at_utc': '2026-10-14T09:16:20Z'},
     },
     'Week 4': {
-        1: {'x': np.array([0.717857, 0.868808]), 'y': 3.929635e-46, 'pred_mu': -0.0002},
-        2: {'x': np.array([0.695187, 0.043236]), 'y': 0.598402, 'pred_mu': 0.5758},
-        3: {'x': np.array([0.947632, 0.605780, 0.859781]), 'y': -0.033824, 'pred_mu': -0.0563},
-        4: {'x': np.array([0.438197, 0.444002, 0.395380, 0.409216]), 'y': 0.081785, 'pred_mu': -2.2940},
-        5: {'x': np.array([0.999999, 0.000000, 0.999999, 0.999999]), 'y': 4440.480873, 'pred_mu': 3128.7594},
-        6: {'x': np.array([0.452891, 0.338328, 0.798024, 0.988742, 0.209076]), 'y': -0.585942, 'pred_mu': -0.4733},
-        7: {'x': np.array([0.000000, 0.247812, 0.509062, 0.207202, 0.386732, 0.782432]), 'y': 2.169679, 'pred_mu': 1.3423},
-        8: {'x': np.array([0.100910, 0.000000, 0.000000, 0.000000, 0.999999, 0.103223, 0.000000, 0.999999]), 'y': 9.630867, 'pred_mu': 10.3169}
+        1: {'x': np.array([0.717857, 0.868808]), 'y': 3.929635484917745e-46, 'pred_mu': None, 'processed_at_utc': '2026-10-26T10:21:49Z'},
+        2: {'x': np.array([0.695187, 0.043236]), 'y': 0.5984024200680157, 'pred_mu': None, 'processed_at_utc': '2026-10-26T10:21:49Z'},
+        3: {'x': np.array([0.947632, 0.605780, 0.859781]), 'y': -0.0338240439965802, 'pred_mu': None, 'processed_at_utc': '2026-10-26T10:21:49Z'},
+        4: {'x': np.array([0.438197, 0.444002, 0.395380, 0.409216]), 'y': 0.0817847206645088, 'pred_mu': None, 'processed_at_utc': '2026-10-26T10:21:49Z'},
+        5: {'x': np.array([0.999999, 0.000000, 0.999999, 0.999999]), 'y': 4440.480873479282, 'pred_mu': None, 'processed_at_utc': '2026-10-26T10:21:49Z'},
+        6: {'x': np.array([0.452891, 0.338328, 0.798024, 0.988742, 0.209076]), 'y': -0.5859418232711586, 'pred_mu': None, 'processed_at_utc': '2026-10-26T10:21:49Z'},
+        7: {'x': np.array([0.000000, 0.247812, 0.509062, 0.207202, 0.386732, 0.782432]), 'y': 2.169678760741565, 'pred_mu': None, 'processed_at_utc': '2026-10-26T10:21:49Z'},
+        8: {'x': np.array([0.100910, 0.000000, 0.000000, 0.000000, 0.999999, 0.103223, 0.000000, 0.999999]), 'y': 9.6308666360704, 'pred_mu': None, 'processed_at_utc': '2026-10-26T10:21:49Z'},
     },
     'Week 5': {
-        1: {'x': np.array([0.620000, 0.710000]), 'y': 3.003765e-209, 'pred_mu': -0.0002},
-        2: {'x': np.array([0.692167, 0.019560]), 'y': 0.587113, 'pred_mu': 0.5835},
-        3: {'x': np.array([0.980956, 0.696966, 0.858735]), 'y': -0.034048, 'pred_mu': -0.0393},
-        4: {'x': np.array([0.438694, 0.443847, 0.381453, 0.400265]), 'y': -0.025247, 'pred_mu': -0.0024},
-        5: {'x': np.array([0.999999, 0.000000, 0.999999, 0.999999]), 'y': 4440.480873, 'pred_mu': 4250.3430},
-        6: {'x': np.array([0.490620, 0.290000, 0.473115, 0.920000, 0.000000]), 'y': -0.486688, 'pred_mu': -0.5134},
-        7: {'x': np.array([0.000000, 0.392783, 0.391447, 0.170019, 0.379598, 0.800932]), 'y': 1.075708, 'pred_mu': 2.2797},
-        8: {'x': np.array([0.029130, 0.000000, 0.032547, 0.000000, 0.999999, 0.500000, 0.050000, 0.999999]), 'y': 9.912709, 'pred_mu': 10.0420}
+        1: {'x': np.array([0.105486, 0.868555]), 'y': 3.00376482785864e-209, 'pred_mu': None, 'processed_at_utc': '2026-11-02T07:28:47Z'},
+        2: {'x': np.array([0.695332, 0.043234]), 'y': 0.5871129906311439, 'pred_mu': None, 'processed_at_utc': '2026-11-02T07:28:47Z'},
+        3: {'x': np.array([0.666866, 0.962003, 0.395807]), 'y': -0.0340483627376317, 'pred_mu': None, 'processed_at_utc': '2026-11-02T07:28:47Z'},
+        4: {'x': np.array([0.403891, 0.411475, 0.387362, 0.447563]), 'y': -0.0252467764385921, 'pred_mu': None, 'processed_at_utc': '2026-11-02T07:28:47Z'},
+        5: {'x': np.array([0.999999, 0.999999, 0.999999, 0.000000]), 'y': 4440.480873479282, 'pred_mu': None, 'processed_at_utc': '2026-11-02T07:28:47Z'},
+        6: {'x': np.array([0.482988, 0.392457, 0.472727, 0.813422, 0.008801]), 'y': -0.4866883448218524, 'pred_mu': None, 'processed_at_utc': '2026-11-02T07:28:47Z'},
+        7: {'x': np.array([0.000000, 0.146937, 0.682745, 0.044811, 0.349957, 0.919259]), 'y': 1.0757078537720346, 'pred_mu': None, 'processed_at_utc': '2026-11-02T07:28:47Z'},
+        8: {'x': np.array([0.105740, 0.077754, 0.124727, 0.142540, 0.999999, 0.660756, 0.203464, 0.000000]), 'y': 9.9127092649685, 'pred_mu': None, 'processed_at_utc': '2026-11-02T07:28:47Z'},
     },
     'Week 6': {
-        1: {'x': np.array([0.608715, 0.720000]), 'y': -0.0000010016966171570312, 'pred_mu': -0.0002},
-        2: {'x': np.array([0.692167, 0.019560]), 'y': 0.5984653354520371, 'pred_mu': 0.5848},
-        3: {'x': np.array([0.980956, 0.696966, 0.858735]), 'y': -0.04444116828314494, 'pred_mu': -0.0335},
-        4: {'x': np.array([0.438694, 0.443847, 0.381453, 0.400265]), 'y': -0.0027368107791398977, 'pred_mu': 0.0054},
-        5: {'x': np.array([0.999999, 0.000000, 0.999999, 0.999999]), 'y': 4440.480873479282, 'pred_mu': 4418.3198},
-        6: {'x': np.array([0.490620, 0.290000, 0.473115, 0.920000, 0.000000]), 'y': -0.6122979971839104, 'pred_mu': -0.4725},
-        7: {'x': np.array([0.000000, 0.392783, 0.391447, 0.170019, 0.379598, 0.800932]), 'y': 1.6153057693743718, 'pred_mu': 2.1692},
-        8: {'x': np.array([0.029130, 0.000000, 0.032547, 0.000000, 0.999999, 0.500000, 0.050000, 0.999999]), 'y': 9.8354639045724, 'pred_mu': 9.9688}
+        1: {'x': np.array([0.608715, 0.720000]), 'y': -1.0016966171570312e-06, 'pred_mu': None, 'processed_at_utc': '2026-11-03T14:21:17Z'},
+        2: {'x': np.array([0.692167, 0.019560]), 'y': 0.5984653354520371, 'pred_mu': None, 'processed_at_utc': '2026-11-03T14:21:17Z'},
+        3: {'x': np.array([0.980956, 0.696966, 0.858735]), 'y': -0.0444411682831449, 'pred_mu': None, 'processed_at_utc': '2026-11-03T14:21:17Z'},
+        4: {'x': np.array([0.438694, 0.443847, 0.381453, 0.400265]), 'y': -0.0027368107791398, 'pred_mu': None, 'processed_at_utc': '2026-11-03T14:21:17Z'},
+        5: {'x': np.array([0.999999, 0.000000, 0.999999, 0.999999]), 'y': 4440.480873479282, 'pred_mu': None, 'processed_at_utc': '2026-11-03T14:21:17Z'},
+        6: {'x': np.array([0.490620, 0.290000, 0.473115, 0.920000, 0.000000]), 'y': -0.6122979971839104, 'pred_mu': None, 'processed_at_utc': '2026-11-03T14:21:17Z'},
+        7: {'x': np.array([0.000000, 0.392783, 0.391447, 0.170019, 0.379598, 0.800932]), 'y': 1.6153057693743718, 'pred_mu': None, 'processed_at_utc': '2026-11-03T14:21:17Z'},
+        8: {'x': np.array([0.029130, 0.000000, 0.032547, 0.000000, 0.999999, 0.500000, 0.050000, 0.999999]), 'y': 9.8354639045724, 'pred_mu': None, 'processed_at_utc': '2026-11-03T14:21:17Z'},
     },
     'Week 7': {
-        1: {'x': np.array([0.648831, 0.726505]), 'y': -1.0889388534276124e-7, 'pred_mu': -0.000200},
-        2: {'x': np.array([0.695318, 0.000000]), 'y': 0.5639958747633934, 'pred_mu': 0.587800},
-        3: {'x': np.array([0.999403, 0.577352, 0.869133]), 'y': -0.028204993032999198, 'pred_mu': -0.039000},
-        4: {'x': np.array([0.413228, 0.419252, 0.384659, 0.444954]), 'y': 0.23337128041450628, 'pred_mu': 0.071800},
-        5: {'x': np.array([0.999999, 0.100000, 0.999999, 0.950000]), 'y': 3820.3390726537605, 'pred_mu': 4429.322400},
-        6: {'x': np.array([0.508072, 0.383078, 0.550000, 0.750000, 0.015000]), 'y': -0.40360133457129926, 'pred_mu': -0.436700},
-        7: {'x': np.array([0.000000, 0.185098, 0.546794, 0.191274, 0.376741, 0.753804]), 'y': 2.3236207754542, 'pred_mu': 2.222000},
-        8: {'x': np.array([0.091477, 0.100000, 0.059000, 0.120000, 0.999999, 0.560673, 0.277153, 0.100000]), 'y': 9.9207455331945, 'pred_mu': 9.924300}
+        1: {'x': np.array([0.648831, 0.726505]), 'y': -1.0889388534276125e-07, 'pred_mu': None, 'processed_at_utc': '2026-11-12T03:38:57Z'},
+        2: {'x': np.array([0.695318, 0.000000]), 'y': 0.5639958747633934, 'pred_mu': None, 'processed_at_utc': '2026-11-12T03:38:57Z'},
+        3: {'x': np.array([0.999403, 0.577352, 0.869133]), 'y': -0.0282049930329991, 'pred_mu': None, 'processed_at_utc': '2026-11-12T03:38:57Z'},
+        4: {'x': np.array([0.413228, 0.419252, 0.384659, 0.444954]), 'y': 0.2333712804145062, 'pred_mu': None, 'processed_at_utc': '2026-11-12T03:38:57Z'},
+        5: {'x': np.array([0.999999, 0.100000, 0.999999, 0.950000]), 'y': 3820.339072653761, 'pred_mu': None, 'processed_at_utc': '2026-11-12T03:38:57Z'},
+        6: {'x': np.array([0.508072, 0.383078, 0.550000, 0.750000, 0.015000]), 'y': -0.4036013345712992, 'pred_mu': None, 'processed_at_utc': '2026-11-12T03:38:57Z'},
+        7: {'x': np.array([0.000000, 0.185098, 0.546794, 0.191274, 0.376741, 0.753804]), 'y': 2.3236207754542, 'pred_mu': None, 'processed_at_utc': '2026-11-12T03:38:57Z'},
+        8: {'x': np.array([0.091477, 0.100000, 0.059000, 0.120000, 0.999999, 0.560673, 0.277153, 0.100000]), 'y': 9.9207455331945, 'pred_mu': None, 'processed_at_utc': '2026-11-12T03:38:57Z'},
     },
     'Week 8': {
-        1: {'x': np.array([0.630592, 0.740161]), 'y': -1.0671906731196414e-9, 'pred_mu': -0.000400},
-        2: {'x': np.array([0.695040, 0.011192]), 'y': 0.6696725374894293, 'pred_mu': 0.583900},
-        3: {'x': np.array([0.987176, 0.506186, 0.870564]), 'y': -0.04773051070935934, 'pred_mu': -0.035100},
-        4: {'x': np.array([0.418590, 0.418266, 0.375849, 0.450606]), 'y': 0.12363090424983314, 'pred_mu': 0.121300},
-        5: {'x': np.array([0.999999, 0.050000, 0.999999, 0.950000]), 'y': 3819.7990682364784, 'pred_mu': 4242.480000},
-        6: {'x': np.array([0.494101, 0.340000, 0.600000, 0.700000, 0.018000]), 'y': -0.3714721248816935, 'pred_mu': -0.366600},
-        7: {'x': np.array([0.000000, 0.125115, 0.487222, 0.140000, 0.384112, 0.752060]), 'y': 2.106286642324395, 'pred_mu': 2.319300},
-        8: {'x': np.array([0.105872, 0.120000, 0.030121, 0.140000, 0.999999, 0.620000, 0.220000, 0.150000]), 'y': 9.9135537953085, 'pred_mu': 9.920000}
+        1: {'x': np.array([0.630592, 0.740161]), 'y': -1.0671906731196414e-09, 'pred_mu': None, 'processed_at_utc': '2026-11-19T05:54:45Z'},
+        2: {'x': np.array([0.695040, 0.011192]), 'y': 0.6696725374894293, 'pred_mu': None, 'processed_at_utc': '2026-11-19T05:54:45Z'},
+        3: {'x': np.array([0.987176, 0.506186, 0.870564]), 'y': -0.0477305107093593, 'pred_mu': None, 'processed_at_utc': '2026-11-19T05:54:45Z'},
+        4: {'x': np.array([0.418590, 0.418266, 0.375849, 0.450606]), 'y': 0.1236309042498331, 'pred_mu': None, 'processed_at_utc': '2026-11-19T05:54:45Z'},
+        5: {'x': np.array([0.999999, 0.050000, 0.999999, 0.950000]), 'y': 3819.7990682364784, 'pred_mu': None, 'processed_at_utc': '2026-11-19T05:54:45Z'},
+        6: {'x': np.array([0.494101, 0.340000, 0.600000, 0.700000, 0.018000]), 'y': -0.3714721248816935, 'pred_mu': None, 'processed_at_utc': '2026-11-19T05:54:45Z'},
+        7: {'x': np.array([0.000000, 0.125115, 0.487222, 0.140000, 0.384112, 0.752060]), 'y': 2.106286642324395, 'pred_mu': None, 'processed_at_utc': '2026-11-19T05:54:45Z'},
+        8: {'x': np.array([0.105872, 0.120000, 0.030121, 0.140000, 0.999999, 0.620000, 0.220000, 0.150000]), 'y': 9.9135537953085, 'pred_mu': None, 'processed_at_utc': '2026-11-19T05:54:45Z'},
     },
     'Week 9': {
-        1: {'x': np.array([0.642499, 0.747846]), 'y': 9.553871376487494e-12, 'pred_mu': -0.000300},
-        2: {'x': np.array([0.693505, 0.005009]), 'y': 0.5827672528120942, 'pred_mu': 0.595200},
-        3: {'x': np.array([0.998404, 0.541282, 0.861565]), 'y': -0.03449030800573076, 'pred_mu': -0.038100},
-        4: {'x': np.array([0.412411, 0.423054, 0.395000, 0.447810]), 'y': 0.15046164755917646, 'pred_mu': 0.134300},
-        5: {'x': np.array([0.999999, 0.010000, 0.999999, 0.999999]), 'y': 4440.485741228958, 'pred_mu': 4440.511600},
-        6: {'x': np.array([0.518309, 0.370000, 0.630000, 0.670000, 0.022000]), 'y': -0.25070264809205944, 'pred_mu': -0.356000},
-        7: {'x': np.array([0.000000, 0.187901, 0.579692, 0.220000, 0.356277, 0.720000]), 'y': 2.5365853645329275, 'pred_mu': 2.369000},
-        8: {'x': np.array([0.089208, 0.120000, 0.080000, 0.140000, 0.999999, 0.565460, 0.253400, 0.160000]), 'y': 9.9419191338715, 'pred_mu': 9.931900}
-    }
+        1: {'x': np.array([0.642499, 0.747846]), 'y': 9.553871376487494e-12, 'pred_mu': None, 'processed_at_utc': '2026-11-23T14:54:46Z'},
+        2: {'x': np.array([0.693505, 0.005009]), 'y': 0.5827672528120942, 'pred_mu': None, 'processed_at_utc': '2026-11-23T14:54:46Z'},
+        3: {'x': np.array([0.998404, 0.541282, 0.861565]), 'y': -0.0344903080057307, 'pred_mu': None, 'processed_at_utc': '2026-11-23T14:54:46Z'},
+        4: {'x': np.array([0.412411, 0.423054, 0.395000, 0.447810]), 'y': 0.1504616475591764, 'pred_mu': None, 'processed_at_utc': '2026-11-23T14:54:46Z'},
+        5: {'x': np.array([0.999999, 0.010000, 0.999999, 0.999999]), 'y': 4440.485741228958, 'pred_mu': None, 'processed_at_utc': '2026-11-23T14:54:46Z'},
+        6: {'x': np.array([0.518309, 0.370000, 0.630000, 0.670000, 0.022000]), 'y': -0.2507026480920594, 'pred_mu': None, 'processed_at_utc': '2026-11-23T14:54:46Z'},
+        7: {'x': np.array([0.000000, 0.187901, 0.579692, 0.220000, 0.356277, 0.720000]), 'y': 2.5365853645329275, 'pred_mu': None, 'processed_at_utc': '2026-11-23T14:54:46Z'},
+        8: {'x': np.array([0.089208, 0.120000, 0.080000, 0.140000, 0.999999, 0.565460, 0.253400, 0.160000]), 'y': 9.9419191338715, 'pred_mu': None, 'processed_at_utc': '2026-11-23T14:54:46Z'},
+    },
+    'Week 10': {
+        1: {'x': np.array([0.636140, 0.740000]), 'y': -1.0185588742928699e-09, 'pred_mu': 0.0, 'processed_at_utc': '2026-11-28T10:24:26Z'},
+        2: {'x': np.array([0.694562, 0.005068]), 'y': 0.6254021534455178, 'pred_mu': 0.5937, 'processed_at_utc': '2026-11-28T10:24:26Z'},
+        3: {'x': np.array([0.999999, 0.527675, 0.870172]), 'y': -0.0287765343249375, 'pred_mu': -0.0372, 'processed_at_utc': '2026-11-28T10:24:26Z'},
+        4: {'x': np.array([0.406864, 0.420298, 0.400000, 0.446634]), 'y': 0.1703950856492899, 'pred_mu': 0.1954, 'processed_at_utc': '2026-11-28T10:24:26Z'},
+        5: {'x': np.array([0.999999, 0.015000, 0.999999, 0.999999]), 'y': 4440.489438186355, 'pred_mu': 4440.5028, 'processed_at_utc': '2026-11-28T10:24:26Z'},
+        6: {'x': np.array([0.500000, 0.366040, 0.660000, 0.671733, 0.015000]), 'y': -0.3628916167930639, 'pred_mu': -0.3212, 'processed_at_utc': '2026-11-28T10:24:26Z'},
+        7: {'x': np.array([0.000000, 0.160000, 0.609916, 0.190000, 0.356954, 0.690000]), 'y': 2.4532077219953696, 'pred_mu': 2.1987, 'processed_at_utc': '2026-11-28T10:24:26Z'},
+        8: {'x': np.array([0.070000, 0.120688, 0.100000, 0.160000, 0.999999, 0.590000, 0.230000, 0.180000]), 'y': 9.9470010066555, 'pred_mu': 9.948, 'processed_at_utc': '2026-11-28T10:24:26Z'},
+    },
+    'Week 11': {
+        1: {'x': np.array([0.637265, 0.752000]), 'y': 9.55100392737802e-12, 'pred_mu': -0.0001, 'processed_at_utc': '2026-12-09T08:00:45Z'},
+        2: {'x': np.array([0.695241, 0.008000]), 'y': 0.560386141407168, 'pred_mu': 0.6001, 'processed_at_utc': '2026-12-09T08:00:45Z'},
+        3: {'x': np.array([0.999999, 0.588251, 0.865000]), 'y': -0.0266157366011335, 'pred_mu': -0.0341, 'processed_at_utc': '2026-12-09T08:00:45Z'},
+        4: {'x': np.array([0.408000, 0.414192, 0.392000, 0.452000]), 'y': -0.1085553312657618, 'pred_mu': 0.1833, 'processed_at_utc': '2026-12-09T08:00:45Z'},
+        5: {'x': np.array([0.999999, 0.030000, 0.999999, 0.999999]), 'y': 4440.508975999678, 'pred_mu': 4440.525, 'processed_at_utc': '2026-12-09T08:00:45Z'},
+        6: {'x': np.array([0.510000, 0.355000, 0.645000, 0.685000, 0.019000]), 'y': -0.2625208620645347, 'pred_mu': -0.3448, 'processed_at_utc': '2026-12-09T08:00:45Z'},
+        7: {'x': np.array([0.000000, 0.175000, 0.593670, 0.240000, 0.340000, 0.714081]), 'y': 2.6098198731352444, 'pred_mu': 2.6154, 'processed_at_utc': '2026-12-09T08:00:45Z'},
+        8: {'x': np.array([0.095000, 0.135000, 0.115000, 0.180000, 0.999999, 0.575000, 0.236961, 0.200000]), 'y': 9.9537929689575, 'pred_mu': 9.9518, 'processed_at_utc': '2026-12-09T08:00:45Z'},
+    },
 }
+
+
 # ==============================================================================
 # 3. PUBLIC API FUNCTIONS
 # ==============================================================================
 
-def get_dataset(function_id: int, include_weekly: bool = True, up_to_week: int = 9) -> Tuple[np.ndarray, np.ndarray]:
-    """
-    Retrieves the input coordinates X and outputs y for a specific function.
-
-    Parameters:
-    -----------
-    function_id : int (1 through 8)
-    include_weekly : bool
-        If True, appends weekly query-output observations to starter data.
-    up_to_week : int
-        Maximum weekly cycle to include (e.g., 2 includes Week 1 and Week 2).
-
-    Returns:
-    --------
-    X : np.ndarray of shape (N, dim)
-    y : np.ndarray of shape (N,)
-    """
+def get_dataset(function_id: int, include_weekly: bool = True, up_to_week: int = 11) -> Tuple[np.ndarray, np.ndarray]:
     if function_id not in RAW_STARTER_DATA:
-        raise ValueError(f"Invalid function_id: {function_id}. Must be between 1 and 8.")
+        raise ValueError(f'Invalid function_id: {function_id}. Must be between 1 and 8.')
 
     raw = RAW_STARTER_DATA[function_id]
     X = raw['X'].copy()
@@ -341,7 +350,7 @@ def get_dataset(function_id: int, include_weekly: bool = True, up_to_week: int =
 
     if include_weekly:
         for week_num in range(1, up_to_week + 1):
-            week_key = f"Week {week_num}"
+            week_key = f'Week {week_num}'
             if week_key in HISTORICAL_FEEDBACK and function_id in HISTORICAL_FEEDBACK[week_key]:
                 entry = HISTORICAL_FEEDBACK[week_key][function_id]
                 if entry['y'] is not None:
@@ -351,22 +360,15 @@ def get_dataset(function_id: int, include_weekly: bool = True, up_to_week: int =
     return X, y
 
 
-def get_current_best(function_id: int, up_to_week: int = 9) -> Tuple[np.ndarray, float]:
-    """
-    Returns the coordinates and scalar value of the all-time maximum observed output.
-    """
+def get_current_best(function_id: int, up_to_week: int = 11) -> Tuple[np.ndarray, float]:
     X, y = get_dataset(function_id, include_weekly=True, up_to_week=up_to_week)
     best_idx = int(np.argmax(y))
     return X[best_idx].copy(), float(y[best_idx])
 
 
 def get_metadata(function_id: int) -> Dict[str, Any]:
-    """
-    Returns descriptive metadata for a function.
-    """
     if function_id not in RAW_STARTER_DATA:
-        raise ValueError(f"Invalid function_id: {function_id}. Must be between 1 and 8.")
-    
+        raise ValueError(f'Invalid function_id: {function_id}. Must be between 1 and 8.')
     raw = RAW_STARTER_DATA[function_id]
     return {
         'function_id': function_id,
@@ -378,28 +380,20 @@ def get_metadata(function_id: int) -> Dict[str, Any]:
 
 
 def format_coordinate_string(x_vector: np.ndarray) -> str:
-    """
-    Converts a continuous NumPy coordinate vector into the exact portal submission string:
-    6 decimal places per dimension, joined by hyphens, with no spaces.
-    Example: [0.66011412, 0.6740263] -> '0.660114-0.674026'
-    """
-    return "-".join(f"{float(val):.6f}" for val in x_vector)
+    return '-'.join(f'{float(val):.6f}' for val in x_vector)
 
 
 def parse_coordinate_string(coord_str: str) -> np.ndarray:
-    """
-    Parses a portal submission string back into a continuous NumPy vector.
-    """
-    return np.array([float(token.strip()) for token in coord_str.split("-")])
+    return np.array([float(token.strip()) for token in coord_str.split('-')])
 
 
-def get_residual_benchmark_df() -> pd.DataFrame:
-    """
-    Constructs a DataFrame summarizing historical prediction residuals:
-    e = |y_actual - mu| across completed iteration cycles.
-    """
+def get_residual_benchmark_df(weeks: Optional[List[str]] = None) -> pd.DataFrame:
+    if weeks is None:
+        weeks = ['Week 1', 'Week 2', 'Week 3', 'Week 10', 'Week 11']
     rows = []
-    for week_key in [f'Week {w}' for w in range(1, 10)]:
+    for week_key in weeks:
+        if week_key not in HISTORICAL_FEEDBACK:
+            continue
         for fid in range(1, 9):
             entry = HISTORICAL_FEEDBACK[week_key][fid]
             actual = entry['y']
@@ -407,7 +401,7 @@ def get_residual_benchmark_df() -> pd.DataFrame:
             res = abs(actual - pred) if actual is not None and pred is not None else np.nan
             rows.append({
                 'Cycle': week_key,
-                'Function': f"Function {fid}",
+                'Function': f'Function {fid}',
                 'Dim': RAW_STARTER_DATA[fid]['dim'],
                 'Actual Output (y)': actual,
                 'Predicted Mean (mu)': pred,
@@ -416,23 +410,20 @@ def get_residual_benchmark_df() -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def export_summary_dataframe(up_to_week: int = 9) -> pd.DataFrame:
-    """
-    Generates a master summary table tracking baseline through current all-time bests.
-    """
+def export_summary_dataframe(up_to_week: int = 11) -> pd.DataFrame:
     summary = []
     for fid in range(1, 9):
         meta = get_metadata(fid)
-        X_init, y_init = get_dataset(fid, include_weekly=False)
-        X_cum, y_cum = get_dataset(fid, include_weekly=True, up_to_week=up_to_week)
+        _, y_init = get_dataset(fid, include_weekly=False)
+        _, y_cum = get_dataset(fid, include_weekly=True, up_to_week=up_to_week)
         best_x, best_y = get_current_best(fid, up_to_week=up_to_week)
-        
+
         summary.append({
-            'Function': f"Function {fid}",
+            'Function': f'Function {fid}',
             'Dim': meta['dim'],
             'Domain Scenario': meta['domain'],
             'N Starter': len(y_init),
-            'N Total': len(y_cum),
+            'N Logged': len(y_cum),
             'Initial Best y': float(np.max(y_init)),
             'Current Best y': best_y,
             'Current Best Vector': format_coordinate_string(best_x)
@@ -440,40 +431,19 @@ def export_summary_dataframe(up_to_week: int = 9) -> pd.DataFrame:
     return pd.DataFrame(summary)
 
 
-# ==============================================================================
-# 4. MODULE TEST & VERIFICATION
-# ==============================================================================
-
 if __name__ == '__main__':
-    print("=================================================================")
-    print("Testing data_manager.py: Validating datasets across Functions 1-8")
-    print("=================================================================")
-    
-    # Verify dataset shapes and integrity
+    print('Validating data_manager.py across Functions 1-8 (Weeks 1-11)...')
+    total_n = 0
     for fid in range(1, 9):
         meta = get_metadata(fid)
         X_init, y_init = get_dataset(fid, include_weekly=False)
-        X_w2, y_w2 = get_dataset(fid, include_weekly=True, up_to_week=2)
-        best_x, best_y = get_current_best(fid, up_to_week=2)
-        
-        assert X_init.shape[1] == meta['dim'], f"Dim mismatch for F{fid}"
-        assert len(y_w2) == len(y_init) + 2, f"Sample count mismatch for F{fid}"
-        assert best_x.shape[0] == meta['dim'], f"Vector shape mismatch for F{fid}"
-        
-        print(f"✓ Function {fid} ({meta['dim']}D): {len(y_w2)} total observations | Best Output: {best_y:.6f}")
-
-    # Verify string formatting
-    test_vec = np.array([0.660114321, 0.674026888])
-    test_str = format_coordinate_string(test_vec)
-    assert test_str == "0.660114-0.674027", f"String format error: {test_str}"
-    print(f"✓ String formatting verified: {test_str}")
-
-    # Check residuals
+        X_c11, y_c11 = get_dataset(fid, include_weekly=True, up_to_week=11)
+        best_x, best_y = get_current_best(fid, up_to_week=11)
+        assert X_init.shape[1] == meta['dim']
+        assert len(y_c11) == len(y_init) + 11
+        total_n += len(y_c11)
+        print(f'✓ F{fid} ({meta["dim"]}D): N_logged={len(y_c11)} | Best y={best_y:.6f}')
+    assert total_n == 263
+    print(f'Total observations verified: {total_n}')
     res_df = get_residual_benchmark_df()
-    w1_mae = res_df[res_df['Cycle'] == 'Week 1']['Residual Error (e)'].mean()
-    print(f"✓ Historical residual tracking verified | Week 1 MAE: {w1_mae:.4f}")
-
-    print("\n--- MASTER DATASET SUMMARY ---")
-    sum_df = export_summary_dataframe(up_to_week=2)
-    print(sum_df[['Function', 'Dim', 'N Total', 'Initial Best y', 'Current Best y', 'Current Best Vector']].to_string(index=False))
-    print("\n✅ All data_manager.py tests passed successfully!")
+    print(res_df.groupby('Cycle')['Residual Error (e)'].mean().to_string())

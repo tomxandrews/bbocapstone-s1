@@ -247,7 +247,7 @@ class BayesianOptimizer:
                 y_best=self.y_best
             )
 
-        search_bounds = custom_bounds if custom_bounds is not None else (get_trust_region_bounds(self.function_id, week) or self.bounds)
+        search_bounds = custom_bounds if custom_bounds is not None else self.bounds
 
         best_x, best_acq = optimize_acquisition(
             surrogate=self.surrogate,
@@ -267,7 +267,6 @@ class BayesianOptimizer:
             "domain": self.domain,
             "dim": self.dim,
             "x_vector": best_x,
-            "suggested_x": best_x,
             "submission_string": sub_str,
             "predicted_mu": float(np.squeeze(mu)),
             "predicted_sigma": float(np.squeeze(sigma)),
@@ -338,24 +337,3 @@ if __name__ == "__main__":
     assert validate_submission_string(res8['submission_string'], 8), "Function 8 string validation failed"
 
     print("\n✅ All optimizer.py tests passed successfully!")
-
-def get_trust_region_bounds(function_id: int, week: int = 10):
-    if week < 6:
-        return None
-    if function_id == 1:
-        return [(0.635000, 0.655000), (0.740000, 0.755000)]
-    elif function_id == 2:
-        return [(0.685000, 0.705000), (0.005000, 0.025000)]
-    elif function_id == 3:
-        return [(0.985000, 0.999999), (0.520000, 0.600000), (0.850000, 0.890000)]
-    elif function_id == 4:
-        return [(0.400000, 0.430000), (0.410000, 0.435000), (0.370000, 0.400000), (0.435000, 0.460000)]
-    elif function_id == 5:
-        return [(0.999990, 0.999999), (0.000000, 0.015000), (0.999990, 0.999999), (0.999990, 0.999999)]
-    elif function_id == 6:
-        return [(0.500000, 0.535000), (0.350000, 0.390000), (0.610000, 0.660000), (0.640000, 0.690000), (0.015000, 0.024000)]
-    elif function_id == 7:
-        return [(0.000000, 0.000000), (0.160000, 0.210000), (0.550000, 0.610000), (0.190000, 0.250000), (0.330000, 0.380000), (0.690000, 0.750000)]
-    elif function_id == 8:
-        return [(0.070000, 0.110000), (0.100000, 0.140000), (0.060000, 0.100000), (0.120000, 0.160000), (0.999990, 0.999999), (0.540000, 0.590000), (0.230000, 0.280000), (0.140000, 0.180000)]
-    return None

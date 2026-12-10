@@ -332,30 +332,51 @@ def get_recommended_acquisition(
     """
     Returns the scientifically recommended acquisition function policy for a given
     capstone function and iteration cycle, encoding our domain physics strategy.
-    """
-    # In Week 10 (Endgame Exploitation), all functions deploy high-precision Expected Improvement
-    # calibrated to their empirical response scales:
-    if week_number >= 7:
-        if function_id == 1:
-            return ExpectedImprovement(y_best=y_best, xi=0.00001)
-        elif function_id == 2:
-            return ExpectedImprovement(y_best=y_best, xi=0.005)
-        elif function_id == 3:
-            return ExpectedImprovement(y_best=y_best, xi=0.005)
-        elif function_id == 4:
-            return ExpectedImprovement(y_best=y_best, xi=0.010)
-        elif function_id == 5:
-            return ExpectedImprovement(y_best=y_best, xi=0.005)
-        elif function_id == 6:
-            return ExpectedImprovement(y_best=y_best, xi=0.005)
-        elif function_id == 7:
-            return ExpectedImprovement(y_best=y_best, xi=0.005)
-        elif function_id == 8:
-            return ExpectedImprovement(y_best=y_best, xi=0.005)
 
+    Strategic Rationale per Function:
+    ---------------------------------
+    - Function 1 (Radiation Source Detection, 2D):
+      Maintains moderate UCB (beta=1.5 in W1 -> beta=1.0 in W2/W3) to avoid getting
+      trapped on the uninformative 0.0 flat plateau, then exploits centroid near active detections.
+    - Function 2 (Noisy Likelihood, 2D):
+      Uses calibrated low-beta UCB (0.8) to balance severe observational noise with
+      interior ridge ascent.
+    - Function 3 (Drug Side-Effects, 3D):
+      Uses calibrated UCB (beta=0.8) to advance active compounds while staying within
+      safe side-effect bounds (x2 <= 0.15).
+    - Function 4 (Warehouse Placement, 4D):
+      Decayed UCB (beta=1.5 -> 0.8) transitioning toward local exploitation after
+      establishing a new global maximum (-3.857021 in Week 2).
+    - Function 5 (Chemical Yield, 4D):
+      Expected Improvement (EI) with xi=0.01. Strong unimodal concavity makes EI
+      ideal for exploiting the ascending yield ridge (which nearly tripled yield in Week 2).
+    - Function 6 (Cake Recipe Penalties, 5D):
+      Low-beta UCB (beta=0.8) combined with domain constraints (x4 <= 0.025) to avoid
+      taster penalty drops.
+    - Function 7 (6D Neural Hyperparameters):
+      Decayed UCB (beta=1.2 -> 0.8) navigating multi-cluster hyper-volume.
+    - Function 8 (8D Deep Architecture Tuning):
+      Low-beta UCB (beta=0.8) to exploit the 4D hyper-corner (x0..x3 <= 0.05).
+
+    Parameters:
+    -----------
+    function_id : int
+        Function identifier (1 through 8).
+    week_number : int
+        Iteration cycle (1 for Week 1, 2 for Week 2, 3 for Week 3).
+    y_best : float
+        Current maximum observed output for the function.
+
+    Returns:
+    --------
+    acquisition : BaseAcquisition
+        Configured acquisition object ready for optimization.
+    """
     if function_id == 5:
+        # Function 5 is unimodal and benefits decisively from Expected Improvement
         return ExpectedImprovement(y_best=y_best, xi=0.01)
 
+    # Beta schedule by function and week
     beta_schedules: Dict[int, Dict[int, float]] = {
         1: {1: 2.0, 2: 1.5, 3: 1.0},
         2: {1: 1.5, 2: 1.2, 3: 0.8},
@@ -365,9 +386,12 @@ def get_recommended_acquisition(
         7: {1: 1.5, 2: 1.2, 3: 0.8},
         8: {1: 1.5, 2: 1.0, 3: 0.8},
     }
+
     schedule = beta_schedules.get(function_id, {1: 1.5, 2: 1.0, 3: 0.8})
     beta = schedule.get(week_number, decay_beta(1.5, week_number))
+
     return UpperConfidenceBound(beta=beta)
+
 
 # =====================================================================
 # 5. Standalone Module Verification & Demonstration
