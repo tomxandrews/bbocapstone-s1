@@ -2,6 +2,7 @@
 # acquisition: ucb | ei | max_mean | max_sd | maximin
 # trust_region: search only within `radius` of `centre` (best_mean or best_observed)
 # fixed: {coordinate index (0-based): value} held constant during the search
+# Reasons use 1-based names (x1 = index 0) to match the notebook and docs.
 
 1:
   acquisition: maximin
@@ -32,9 +33,9 @@
   acquisition: max_sd
   fixed: {0: 0.999999, 2: 0.999999, 3: 0.999999}
   reason: >
-    Probe, not exploit. With x0, x2, x3 at the upper bound, x1 has only been tried at
-    0-0.03 (4440.48-4440.51). Query where the model is least sure along x1 to test
-    whether x1 matters at all once the other three are saturated.
+    Probe, not exploit. With x1, x3, x4 at the upper bound, x2 (index 1) has only been tried at
+    0-0.03 (4440.48-4440.51). Query where the model is least sure along x2 to test
+    whether x2 matters at all once the other three are saturated.
 6:
   acquisition: ucb
   beta: 0.5
