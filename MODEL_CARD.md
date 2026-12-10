@@ -35,7 +35,7 @@ Not suitable for large datasets (GP cost grows as N³), for hard safety constrai
 
 Measured in `notebooks/bbo_capstone.ipynb` on all data up to Week 11.
 
-| Function | n | GP noise sd | LOO RMSE / sd(y) | Week 10–11 forecast errors (in predicted sds) |
+| Function | n | GP noise sd | LOO RMSE / sd(y) | Week 10–11 retrospective forecast errors (in predicted sds) |
 | --- | --- | --- | --- | --- |
 | F1 | 21 | 1.7e-7 | 0.44 | 0.00, -0.01 |
 | F2 | 21 | 0.039 | 0.65 | 0.71, -0.96 |
@@ -46,7 +46,7 @@ Measured in `notebooks/bbo_capstone.ipynb` on all data up to Week 11.
 | F7 | 41 | 8.4e-5 | 0.20 | -0.95, -1.02 |
 | F8 | 51 | 1.2e-4 | 0.04 | -0.41, -1.23 |
 
-All 16 Week 10–11 forecasts landed within 2σ, so near the incumbents the uncertainty estimates are reasonably calibrated. Leave-one-out error is much worse globally (up to 65% of the output spread for F2), which is expected with this little data. The model is a local guide, not a global map.
+The forecast columns are retrospective: today's model refitted on only the data available before each week, not the forecast made at the time. All 16 landed within 2σ and 11 within 1σ, so near the incumbents the uncertainty estimates look reasonably calibrated. Leave-one-out error is much worse globally (up to 65% of the output spread for F2), which is expected with this little data. The model is a local guide, not a global map.
 
 Results against each function's starter best are in the README.
 
@@ -56,4 +56,4 @@ Results against each function's starter best are in the README.
 - **Equal noise everywhere.** One noise level per function.
 - **Sparse data.** 51 points in 8D leaves most of the space unsampled. Length scales hitting the 100 bound mean "no visible effect in the sampled range", not "irrelevant".
 - **Human choices.** Trust regions and fixed inputs are judgement calls. Each is written down in `config.yaml`, and for Weeks 1–11 in REFLECTIONS.md.
-- **Missing forecasts.** Weeks 4–9 have no logged forecasts.
+- **Missing forecasts.** No reproducible forecasts were logged before Week 12. A spreadsheet from that period (`archive/`) has a predicted-mean column, but its values cannot be reproduced and are not used.

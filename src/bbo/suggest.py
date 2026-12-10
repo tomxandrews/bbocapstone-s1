@@ -1,8 +1,8 @@
 """Choose the next query for one function from its config entry.
 
 Search: scrambled Sobol candidates inside the allowed box, the best few refined
-with L-BFGS-B. The box is the unit cube, optionally narrowed to a trust region
-around an incumbent and with some coordinates fixed.
+with L-BFGS-B. The box is the unit cube, optionally shrunk to `bounds`, narrowed to a
+trust region around an incumbent, and with some coordinates fixed.
 """
 from __future__ import annotations
 
@@ -30,6 +30,10 @@ def search_box(cfg: dict, model: Surrogate, X: np.ndarray, y: np.ndarray) -> np.
     """(dim, 2) array of lower/upper bounds for this function's search."""
     dim = X.shape[1]
     box = np.tile([LOWER, UPPER], (dim, 1)).astype(float)
+    if cfg.get("bounds"):                                   # e.g. [0.05, 0.95]: keep the search off the edges
+        lo, hi = cfg["bounds"]
+        box[:, 0] = np.maximum(box[:, 0], lo)
+        box[:, 1] = np.minimum(box[:, 1], hi)
     tr = cfg.get("trust_region")
     if tr:
         centre = {"best_mean": lambda: model.best_by_mean()[0],

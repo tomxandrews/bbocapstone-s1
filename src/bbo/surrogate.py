@@ -43,7 +43,10 @@ class Surrogate:
     @property
     def noise_sd(self) -> float:
         """Estimated observation noise standard deviation, in original y units."""
-        return float(np.sqrt(self.gp.kernel_.k2.noise_level) * self.gp._y_train_std)
+        # normalize_y=True scales y by its (population) sd before fitting; undo that here
+        # without relying on sklearn's private _y_train_std.
+        y_sd = float(np.std(self.y)) or 1.0
+        return float(np.sqrt(self.gp.kernel_.k2.noise_level) * y_sd)
 
     def best_by_mean(self):
         """Observed point with the highest posterior mean: the noise-aware incumbent."""
