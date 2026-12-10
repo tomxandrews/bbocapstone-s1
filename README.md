@@ -72,7 +72,7 @@ Each week:
 2. Update `src/bbo/config.yaml` if the strategy changes, with a reason. Unknown keys or bad values are an error, so a typo can't be silently ignored.
 3. Run `make log WEEK=N+1` to print and log next week's queries, then submit them and add a reflection.
 
-The search is seeded, so the same data and config give the same queries; CI checks this for the latest logged week.
+The search is seeded, so the same data and config give the same queries on the same machine. On another machine, linear-algebra differences can move a query by up to a few 1e-4. CI checks that the latest logged week is reproduced within 0.005 per input.
 
 ## Limitations
 
