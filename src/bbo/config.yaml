@@ -1,0 +1,59 @@
+# Per-function settings for the next query. Edit these each week and record why.
+# acquisition: ucb | ei | max_mean | max_sd | maximin
+# trust_region: search only within `radius` of `centre` (best_mean or best_observed)
+# fixed: {coordinate index (0-based): value} held constant during the search
+
+1:
+  acquisition: maximin
+  reason: >
+    Every query so far is ~0 and the only non-zero starter value is negative, so the
+    GP has nothing to climb. Spend the query on the point furthest from all existing
+    data to look for the positive source.
+2:
+  acquisition: max_mean
+  reason: >
+    Noisy (fitted noise sd ~0.04). Recent repeats near (0.695, 0.01) returned 0.56-0.67.
+    Query where the smoothed model is highest rather than chasing one lucky value.
+3:
+  acquisition: ei
+  xi_frac: 0.01
+  trust_region: {centre: best_observed, radius: 0.1}
+  reason: >
+    Mildly noisy (sd ~0.009). Best region is x1~1.0, x3~0.865; the GP finds x3 the only
+    clearly relevant input. EI against the noise-aware incumbent, inside a small box.
+4:
+  acquisition: ei
+  xi_frac: 0.0
+  trust_region: {centre: best_mean, radius: 0.03}
+  reason: >
+    Sharp peak: W7 gave +0.233 but W11, about 0.01 away per coordinate, gave -0.109.
+    Small steps around the smoothed best only.
+5:
+  acquisition: max_sd
+  fixed: {0: 0.999999, 2: 0.999999, 3: 0.999999}
+  reason: >
+    Probe, not exploit. With x0, x2, x3 at the upper bound, x1 has only been tried at
+    0-0.03 (4440.48-4440.51). Query where the model is least sure along x1 to test
+    whether x1 matters at all once the other three are saturated.
+6:
+  acquisition: ucb
+  beta: 0.5
+  trust_region: {centre: best_mean, radius: 0.05}
+  reason: >
+    Noisy (sd ~0.05). Low-beta UCB in a small box around the smoothed best (W9/W10 region).
+7:
+  acquisition: ucb
+  beta: 1.0
+  fixed: {0: 0.0}
+  trust_region: {centre: best_mean, radius: 0.1}
+  reason: >
+    Still improving every few weeks. x1 (index 0) = 0 has been best since W4, so hold it and run
+    local BO over the other five inputs.
+8:
+  acquisition: ucb
+  beta: 1.0
+  fixed: {4: 0.999999}
+  trust_region: {centre: best_mean, radius: 0.05}
+  reason: >
+    Small, steady gains; x5 (index 4) at the upper bound in every recent best.
+    Local BO in a small box with that input held.

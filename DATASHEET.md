@@ -1,105 +1,47 @@
-# Datasheet for the Bayesian Black-Box Optimisation (BBO) Capstone Dataset
+# Datasheet: BBO capstone dataset
 
-**Dataset Name:** Imperial BBO Capstone Multivariable Experimental Dataset  
-**Repository:** `bbo-capstone`  
-**Version:** 2.0 (Cycle 10 Release - N = 255 Observations)  
-**Author / Maintainer:** VP Operations & Strategy, AI SaaS Enterprise | Machine Learning & AI Capstone Fellow  
-**Documentation Standard:** Dataset Datasheet Framework (Gebru et al., 2021 / Mini-lesson 21.1)
+Format follows Gebru et al. (2021), *Datasheets for Datasets*.
 
----
+## Motivation
 
-## 1. Motivation
+The data records a sequential optimisation of eight black-box functions under a budget of one evaluation per function per week. It exists to support the capstone's query choices and reflections, and to let anyone re-run the analysis.
 
-### Why was the dataset created?
-This dataset was developed to benchmark and evaluate sample-efficient active learning strategies on complex, high-dimensional, and expensive black-box objective functions. In industrial machine learning, scientific computing, and operational optimization, evaluating a system (such as training an extensive neural network or running physical simulation experiments) carries severe computational, monetary, and temporal costs. Exhaustive grid search and random search are mathematically intractable under strict budget constraints. This dataset captures the sequential trajectory of an intelligent surrogate optimizer discovering optimal performance regimes under strict evaluation limits.
+## Composition
 
-### What task(s) does the dataset support?
-1. **Continuous Black-Box Global Maximization:** Modeling complex, non-linear mappings from continuous normalized inputs in the unit hypercube [0.000000, 0.999999]^d to scalar response values.
-2. **Surrogate Model Calibration & Residual Tracking:** Benchmarking Gaussian Process (GP) regression posterior predictions (mean mu and uncertainty sigma) against ground-truth portal evaluations to track residual prediction errors e = |y - mu| and Root Mean Squared Error (RMSE).
-3. **Exploration vs. Exploitation Trade-off Analysis:** Evaluating the empirical efficiency of acquisition policies (Upper Confidence Bound and Expected Improvement) across iteratively expanding sample sizes.
+| Function | Inputs | Starter points | Weekly queries (W1–W11) | Total | Output range observed |
+| --- | --- | --- | --- | --- | --- |
+| F1 | 2 | 10 | 11 | 21 | -0.0036 to ~1e-11 |
+| F2 | 2 | 10 | 11 | 21 | -0.066 to 0.670 |
+| F3 | 3 | 15 | 11 | 26 | -0.399 to -0.027 |
+| F4 | 4 | 30 | 11 | 41 | -32.6 to 0.233 |
+| F5 | 4 | 20 | 11 | 31 | 0.11 to 4440.5 |
+| F6 | 5 | 20 | 11 | 31 | -2.57 to -0.251 |
+| F7 | 6 | 30 | 11 | 41 | 0.001 to 2.610 |
+| F8 | 8 | 40 | 11 | 51 | 5.59 to 9.954 |
+| **Total** | | **175** | **88** | **263** | |
 
-### Who created the dataset and who supported it?
-The initial baseline datasets (N_0) were synthesized and provided by the academic faculty of the Machine Learning and Artificial Intelligence Capstone. Subsequent weekly experimental queries and empirical evaluation returns (Weeks 1 through 10) were designed, executed, and curated by the author as part of the Stage 2 Capstone Optimization Challenge.
+Files:
 
----
+- `data/starter/function_N.csv`: columns `x1 … xd, y`, as supplied by the course.
+- `data/submissions_log.csv`: `week, processed_at_utc, function, input_values, output_value`, one row per weekly query, as returned by the portal.
+- `data/predictions_log.csv` (from Week 12): the query, acquisition, forecast μ and σ, and the reason for each.
 
-## 2. Composition
+Inputs are in [0, 1) per dimension (the portal accepts six decimals up to 0.999999). In Week 2 some queries were submitted as exactly 1.000000; they are kept as returned. Outputs are raw portal values, with no transformation; all functions are maximisation tasks as set by the course.
 
-### What does the dataset contain?
-The dataset consists of eight distinct tabular subsets corresponding to eight synthetic black-box functions of increasing input dimensionality (from 2D up to 8D). Each record represents an experimental evaluation consisting of a d-dimensional normalized input coordinate vector and its corresponding scalar evaluation output.
+Known properties:
 
-### Summary of Dataset Composition (Cumulative Cycle 10)
+- **Noise.** Week 1 repeated each function's best starter point. F2 (difference 0.10), F3 (0.013) and F6 (0.050) are noisy; the rest matched to within 0.0015.
+- **Sampling bias.** Later queries cluster around each function's best region by design. Large regions are unsampled, especially in the higher-dimensional functions.
+- **Missing values.** None. Forecasts were not logged for Weeks 4–9.
 
-| Function ID | Input Dim (d) | Application Domain Scenario | Initial Samples (N_0) | Weekly Queries (W1-W9) | Total Samples (N) | Output Range (y_min to y_max) |
-| :---: | :---: | :--- | :---: | :---: | :---: | :---: |
-| **Function 1** | 2D | Environmental Signal Source Localization | 10 | 9 | **19** | -0.003606 to +9.5539e-12 |
-| **Function 2** | 2D | Noisy Black-Box Log-Likelihood Modeling | 10 | 9 | **19** | 0.091422 to 0.669673 |
-| **Function 3** | 3D | Bio-Therapeutic Compound Optimization | 15 | 9 | **24** | -0.157184 to -0.028205 |
-| **Function 4** | 4D | Central Warehouse Placement Logistics | 30 | 9 | **39** | -4.025557 to +0.233371 |
-| **Function 5** | 4D | Industrial Process Yield Optimization | 20 | 9 | **29** | 1088.858192 to 4440.485741 |
-| **Function 6** | 5D | 5D Recipe Quality Penalties Optimization | 20 | 9 | **29** | -1.636863 to -0.250703 |
-| **Function 7** | 6D | 6D Neural Network Hyperparameter Tuning | 30 | 9 | **39** | 0.000968 to 2.536585 |
-| **Function 8** | 8D | 8D Deep Neural Network Hyperparameter Tuning | 40 | 9 | **49** | 8.062598 to 9.941919 |
-| **Total** | -- | **Full Capstone Optimization Portfolio** | **175** | **72** | **247** (active) / **255** (inc. W10) | -- |
+## Collection
 
-### What is the data format and structure?
-* **Storage Format:** Standard binary NumPy arrays (`initial_inputs.npy`, `initial_outputs.npy`), master Excel spreadsheets (`capstone_bbo_master_tracker.xlsx`), and clean Python data structures (`data_manager.py`).
-* **Coordinate Constraints:** Continuous floating-point values formatted to six decimal places, strictly bounded within [0.000000, 0.999999]^d.
-* **Submission Syntax:** Hyphen-delimited numeric string without whitespace (e.g., `0.642499-0.747846`).
+The starter points came with the challenge. Each weekly point was chosen from the data available at the time (GP suggestions plus judgement; see MODEL_CARD.md and REFLECTIONS.md), submitted through the course portal, and recorded with the processing timestamp. Collection ran from 4 October 2026 (Week 1) to 9 December 2026 (Week 11). Two rounds remain.
 
-### Are there gaps, missing data, or sampling biases?
-* **Missing Data:** None. All submitted queries received complete numerical evaluations from the portal.
-* **Sampling Bias (Exploitation Clustering):** Because data collection was driven by active Bayesian optimization under a strict 1 query/function/week budget, sampling is deliberately non-uniform. In converged landscapes (Functions 1, 5, 7, and 8), over 60% of points cluster in high-performing local sub-volumes (e.g., x0 = 0.0 in F7; x0..x3 <= 0.16 in F8; upper hyper-corners in F5).
-* **Unexplored Voids:** Large regions of the search hypercube (e.g., x0 > 0.3 in F7, or x1 > 0.2 in F5) remain unexplored, reflecting intentional epistemic decisions to prune unpromising space and prioritize summit exploitation under severe budget limits.
+## Uses
 
----
+Suitable for re-running this project's analysis, for teaching small-budget Bayesian optimisation, and for comparing acquisition strategies on the same history. It is not a benchmark of the underlying functions: the samples are heavily biased toward the regions I chose to exploit.
 
-## 3. Collection Process
+## Distribution and maintenance
 
-### How were the queries generated?
-Data points were collected through an iterative, human-in-the-loop active learning cycle:
-1. **Surrogate Fitting:** Fitting anisotropic Gaussian Processes with Matérn 5/2 kernels and Automatic Relevance Determination (ARD) length scales using Empirical Bayes (L-BFGS-B marginal likelihood maximization).
-2. **Quasi-Monte Carlo Initialization:** Generating 4,096 quasi-random candidates across the hypercube via scrambled Sobol sequences to prevent coordinate void formation.
-3. **Acquisition Optimization:** Applying multi-start L-BFGS-B local gradient searches on Upper Confidence Bound (UCB with beta decay) and Expected Improvement (EI with margin xi).
-4. **Trust-Region Refinement:** Dynamically restricting coordinate bounds around incumbent best vectors to exploit local optima.
-
-### Over what time frame was the data collected?
-Data was gathered sequentially over ten weekly operational cycles (Modules 12 through 21 of the curriculum), with evaluations processed every Thursday via the portal.
-
----
-
-## 4. Preprocessing and Uses
-
-### What preprocessing or transformations were applied?
-* **Sign Negation for Minimization:** Real-world minimization problems were mathematically negated so that all tasks are framed uniformly as maximizations:
-  * *Function 3 (Adverse Effects):* Negated side-effect scores; higher values (closer to zero) represent superior performance.
-  * *Function 6 (Recipe Penalties):* Negated penalty points; higher values represent better flavor profiles.
-* **Feature Normalization:** All input feature axes were mapped and constrained to the unit hypercube [0.000000, 0.999999]^d.
-* **Residual Logging:** Pre-submission surrogate predictions were logged to calculate absolute prediction residuals e = |y - mu| for every evaluated point.
-
-### What are the intended uses?
-* Benchmarking Bayesian optimization, Gaussian Process regression, and active learning algorithms.
-* Evaluating acquisition policies, exploration-exploitation schedules, and trust-region methods.
-* Pedagogical study of machine learning engineering under severe sample scarcity.
-
-### What are inappropriate uses?
-* **Direct Physical or Clinical Implementation:** The datasets simulate real-world phenomena using mathematical models. They must not be treated as empirical clinical formulations or physical manufacturing specifications.
-* **Unconstrained Extrapolation:** Models trained on this data should not be used to extrapolate outside the unit hypercube [0.0, 1.0]^d.
-
----
-
-## 5. Distribution and Maintenance
-
-### Where is the dataset available?
-The complete dataset is published and version-controlled on GitHub in the public repository:  
-`https://github.com/<your-username>/bbo-capstone`  
-Key data files include:
-* `data_manager.py`: Programmatic interface providing `get_dataset(function_id, up_to_week)`.
-* `capstone_bbo_master_tracker.xlsx`: Master tabular workbook containing inputs, outputs, forecasts, and residuals.
-* `bbo_capstone_colab_notebook.ipynb.json`: Interactive Google Colab notebook reproducing all data and results.
-
-### What are the terms of use and licensing?
-Distributed under the open-source **MIT License**, permitting academic, educational, and commercial reuse with attribution.
-
-### Who maintains the dataset?
-Maintained by the author (VP Operations & Strategy / Machine Learning & AI Fellow). Version updates are logged via Git commits following each weekly submission cycle.
+Published in this repository under the MIT License. I append each week's results to `data/submissions_log.csv` and record the change in the commit history.
