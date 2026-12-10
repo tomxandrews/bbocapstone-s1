@@ -1,19 +1,18 @@
-import sys
-from pathlib import Path
-
 import numpy as np
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-
-from bbo import DIMS, format_query, get_dataset, load_config, load_submissions, parse_query, suggest, validate_query  # noqa: E402
+from bbo import DIMS, format_query, get_dataset, load_config, load_submissions, parse_query, suggest, validate_query
 
 STARTER_N = {1: 10, 2: 10, 3: 15, 4: 30, 5: 20, 6: 20, 7: 30, 8: 40}
 
 
+N_WEEKS = int(load_submissions()["week"].max())
+
+
 def test_submissions_log_complete():
     s = load_submissions()
-    assert len(s) == 88
+    assert sorted(s["week"].unique()) == list(range(1, N_WEEKS + 1))
+    assert len(s) == 8 * N_WEEKS
     assert s.groupby("week")["function"].nunique().eq(8).all()
     for _, r in s.iterrows():
         assert len(r.x) == DIMS[r.function]
@@ -22,14 +21,14 @@ def test_submissions_log_complete():
 @pytest.mark.parametrize("fid", list(DIMS))
 def test_dataset_shapes(fid):
     X, y = get_dataset(fid)
-    assert X.shape == (STARTER_N[fid] + 11, DIMS[fid])
+    assert X.shape == (STARTER_N[fid] + N_WEEKS, DIMS[fid])
     assert len(y) == len(X)
     X0, _ = get_dataset(fid, up_to_week=0)
     assert len(X0) == STARTER_N[fid]
 
 
 def test_total_observations():
-    assert sum(len(get_dataset(f)[1]) for f in DIMS) == 263
+    assert sum(len(get_dataset(f)[1]) for f in DIMS) == 175 + 8 * N_WEEKS
 
 
 def test_query_format_roundtrip():
@@ -97,3 +96,79 @@ def test_noise_sd_matches_sklearn_scaling():
     X, y = get_dataset(2)
     m = Surrogate(2).fit(X, y)
     assert m.noise_sd == pytest.approx(np.sqrt(m.gp.kernel_.k2.noise_level) * m.gp._y_train_std)
+
+
+# ---- config checking -----------------------------------------------------------
+import copy  # noqa: E402
+
+from bbo import validate_config  # noqa: E402
+
+
+def _cfg():
+    return copy.deepcopy(load_config())
+
+
+@pytest.mark.parametrize("fid, change, message", [
+    (4, {"trust_regoin": {"radius": 0.1}}, "unknown key 'trust_regoin'"),
+    (2, {"acquisition": "UCB"}, "acquisition must be one of"),
+    (6, {"xi_frac": 0.1}, "'xi_frac' only applies"),
+    (7, {"fixed": {6: 0.0}}, "fixed index 6 out of range"),
+    (8, {"fixed": {4: 1.0}}, "fixed value 1.0 outside"),
+    (1, {"bounds": [0.9, 0.1]}, "bounds must be"),
+    (3, {"trust_region": {"centre": "best", "radius": 0.1}}, "centre must be"),
+    (4, {"max_noise": 0}, "max_noise must be"),
+    (5, {"reason": " "}, "needs a written reason"),
+])
+def test_validate_config_rejects(fid, change, message):
+    cfg = _cfg()
+    cfg[fid].update(change)
+    with pytest.raises(ValueError, match=message):
+        validate_config(cfg)
+
+
+def test_validate_config_needs_all_functions():
+    cfg = _cfg()
+    del cfg[3]
+    with pytest.raises(ValueError, match="exactly the functions"):
+        validate_config(cfg)
+
+
+# ---- noise cap -------------------------------------------------------------------
+def test_max_noise_caps_fitted_noise():
+    from bbo.surrogate import Surrogate
+    X, y = get_dataset(4)
+    free = Surrogate(4).fit(X, y)
+    capped = Surrogate(4, max_noise=0.001).fit(X, y)
+    assert free.noise_sd > 0.05                                  # F4's fitted noise absorbs misfit
+    assert capped.noise_sd <= 0.001 * np.std(y) * (1 + 1e-6)
+
+
+def test_max_noise_reaches_suggest():
+    cfg = dict(load_config()[4], max_noise=0.001)
+    X, y = get_dataset(4)
+    r = suggest(4, cfg, X, y, n_candidates=128, n_starts=1)
+    assert r["noise_sd"] <= 0.001 * np.std(y) * (1 + 1e-6)
+
+
+# ---- recording results -------------------------------------------------------------
+def _results(week_rows):
+    import pandas as pd
+    return pd.DataFrame(week_rows, columns=["function", "input", "output"])
+
+
+def test_record_results_checks():
+    import importlib.util
+    from pathlib import Path
+    spec = importlib.util.spec_from_file_location("record_results", Path(__file__).parents[1] / "scripts" / "record_results.py")
+    rr = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(rr)
+    log = load_submissions()
+    nxt = int(log["week"].max()) + 1
+    good = [(f, "-".join(["0.500000"] * DIMS[f]), 0.1) for f in DIMS]
+    assert rr.check(_results(good), nxt, log) == []
+    assert any("not the next week" in e for e in rr.check(_results(good), nxt - 1, log))
+    assert any("exactly once" in e for e in rr.check(_results(good[:-1]), nxt, log))
+    bad_dim = [(1, "0.500000", 0.1)] + good[1:]
+    assert any("F1: input" in e for e in rr.check(_results(bad_dim), nxt, log))
+    bad_out = good[:-1] + [(8, good[-1][1], float("nan"))]
+    assert any("F8: output" in e for e in rr.check(_results(bad_out), nxt, log))

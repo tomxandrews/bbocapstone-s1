@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: requirements-lock.txt
+      - name: Install tested versions
+        run: make setup-lock
+      - name: Tests
+        run: make test
+      - name: Notebook runs top to bottom
+        run: make notebook
+      - name: Suggestions reproduce the predictions log (within 0.005 per input)
+        run: python scripts/check_predictions.py

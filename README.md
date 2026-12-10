@@ -41,24 +41,38 @@ data/starter/function_N.csv   initial points supplied with the challenge
 data/submissions_log.csv      every weekly query and its returned output (source of truth)
 data/predictions_log.csv      model forecast (mu, sd) and reason for each query, from Week 12
 src/bbo/                      data loading, GP surrogate, acquisition, query search, config.yaml
-scripts/suggest_next.py       prints next week's eight portal strings
+scripts/suggest_next.py       prints next week's eight portal strings; --log records the forecasts
+scripts/record_results.py     checks a week's portal results, compares them with the forecasts, appends them
+scripts/check_predictions.py  confirms the latest logged week is reproduced by the current code and config
 notebooks/bbo_capstone.ipynb  analysis: progress, noise, model trust, input relevance, next queries
 tests/                        tests (pytest)
 archive/                      pre-pipeline tracking spreadsheet, kept for the record only
+pyproject.toml                package and version ranges; requirements-lock.txt has the exact tested versions
+Makefile, .github/workflows/  one-command tasks; CI runs tests, the notebook and the reproducibility check
 REFLECTIONS.md                week-by-week reasoning
 MODEL_CARD.md, DATASHEET.md   model and dataset documentation
 ```
 
 ## Running it
 
+Python 3.11 to 3.13 (CI tests 3.12 and 3.13).
+
 ```bash
-pip install -r requirements.txt
-python -m pytest -q                                   # 20 tests, a few seconds
-python scripts/suggest_next.py --week 12              # next queries; add --log to record forecasts
-jupyter notebook notebooks/bbo_capstone.ipynb
+make setup-lock          # exact tested versions (or `make setup` for the version ranges)
+make test                # 33 tests, a few seconds
+make suggest WEEK=13     # next week's queries
+make notebook            # re-run the analysis notebook in place
 ```
 
-Each week: append the portal results to `data/submissions_log.csv`, update `config.yaml` if the strategy changes, run `suggest_next.py --week N --log`, submit, and add a reflection. The search is seeded, so the same data and config give the same queries.
+Without `make`: `pip install -r requirements-lock.txt && pip install -e . --no-deps`, then `python -m pytest -q` and `python scripts/suggest_next.py --week 13`. The package must be installed editable (`-e`), because it reads `data/` from the repository.
+
+Each week:
+
+1. Put the portal results in a CSV (`function,input,output`, one row per function) and run `python scripts/record_results.py --week N --file results.csv`. It checks the week, the inputs and the outputs, and prints each result against its logged forecast. Add `--write` to append them to the log.
+2. Update `src/bbo/config.yaml` if the strategy changes, with a reason. Unknown keys or bad values are an error, so a typo can't be silently ignored.
+3. Run `make log WEEK=N+1` to print and log next week's queries, then submit them and add a reflection.
+
+The search is seeded, so the same data and config give the same queries on the same machine. On another machine, linear-algebra differences can move a query by up to a few 1e-4. CI checks that the latest logged week is reproduced within 0.005 per input.
 
 ## Limitations
 

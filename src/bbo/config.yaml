@@ -3,6 +3,8 @@
 # bounds: [lo, hi] applied to every input, to keep the search off the edges
 # trust_region: search only within `radius` of `centre` (best_mean or best_observed)
 # fixed: {coordinate index (0-based): value} held constant during the search
+# max_noise: cap the GP noise sd at this fraction of the output sd (default: fitted freely)
+# beta (ucb only), xi_frac (ei only). Unknown keys are an error (see validate_config).
 # Reasons use 1-based names (x1 = index 0) to match the notebook and docs.
 
 1:
@@ -33,6 +35,10 @@
   reason: >
     Sharp peak: W7 gave +0.233 but W11, about 0.01 away per coordinate, gave -0.109.
     Small steps around the smoothed best only.
+  # Not capping noise (max_noise), although F4 is deterministic: tested 10 Dec. Capping it at
+  # 0.001 makes the global leave-one-out error much worse (RMSE 0.80 -> 4.45) and the marginal
+  # likelihood (10.2 -> -2.9), for a small gain near the peak (0.140 -> 0.118). One stationary
+  # GP can't fit both the -32 bowl and the sharp peak; the fitted noise absorbs that misfit.
 5:
   acquisition: max_sd
   fixed: {0: 0.999999, 2: 0.999999, 3: 0.999999}

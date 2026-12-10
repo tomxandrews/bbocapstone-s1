@@ -4,17 +4,13 @@
     python scripts/suggest_next.py --week 12 --log      # also append to data/predictions_log.csv
 """
 import argparse
-import sys
-from pathlib import Path
 
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
+from bbo import DIMS, get_dataset, load_config, suggest, validate_query
+from bbo.data import DATA_DIR, ROOT
 
-from bbo import DIMS, get_dataset, load_config, suggest, validate_query  # noqa: E402
-
-PRED_LOG = ROOT / "data" / "predictions_log.csv"
+PRED_LOG = DATA_DIR / "predictions_log.csv"
 
 
 def main():

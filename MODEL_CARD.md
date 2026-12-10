@@ -9,7 +9,7 @@ The model proposes one query per function per week for eight black-box maximisat
 | Component | Choice |
 | --- | --- |
 | Surrogate | scikit-learn `GaussianProcessRegressor`; kernel = Constant × Matérn(ν = 2.5, one length scale per input) + White noise; outputs standardised |
-| Hyperparameters | Maximum marginal likelihood, 10 random restarts; length scales bounded to [0.01, 100], noise variance to [1e-8, 1] (standardised units) |
+| Hyperparameters | Maximum marginal likelihood, 10 random restarts; length scales bounded to [0.01, 100], noise variance to [1e-8, 1] (standardised units). The noise can be capped per function (`max_noise`); no function uses this yet (see F4 below) |
 | Acquisition | UCB (μ + βσ), EI against the best posterior mean among observed points with ξ = fraction × sd(y), posterior-mean maximum, maximum σ, or maximin distance (model-free) |
 | Search | 4,096 scrambled Sobol points in the allowed box, top 10 refined with L-BFGS-B; optional trust region and fixed inputs |
 | Output | Portal string (6 decimals, clipped to [0, 0.999999]), plus forecast μ and σ logged to `data/predictions_log.csv` |
@@ -52,7 +52,7 @@ Results against each function's starter best are in the README.
 
 ## Assumptions and limitations
 
-- **Smoothness and stationarity.** One set of length scales covers the whole space. F1 (flat with a narrow feature) and F4 (sharp peak) break this; for F4 the fitted "noise" of 0.17 is mostly misfit, because repeat measurements show F4 is deterministic.
+- **Smoothness and stationarity.** One set of length scales covers the whole space. F1 (flat with a narrow feature) and F4 (sharp peak) break this; for F4 the fitted "noise" of 0.17 is mostly misfit, because repeat measurements show F4 is deterministic. Capping F4's noise near zero was tested and rejected: global leave-one-out RMSE rose from 0.80 to 4.45 for a small gain near the peak (0.140 to 0.118).
 - **Equal noise everywhere.** One noise level per function.
 - **Sparse data.** 51 points in 8D leaves most of the space unsampled. Length scales hitting the 100 bound mean "no visible effect in the sampled range", not "irrelevant".
 - **Human choices.** Trust regions and fixed inputs are judgement calls. Each is written down in `config.yaml`, and for Weeks 1–11 in REFLECTIONS.md.
