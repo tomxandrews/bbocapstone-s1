@@ -10,7 +10,7 @@ The challenge: find the maximum of eight unknown functions (2D to 8D) with one q
 | --- | --- | --- | --- | --- | --- |
 | F1 | 2 | 0.0 | ~1e-11 (W9) | ~0 | Flat at 0 almost everywhere; positive peak not found yet |
 | F2 | 2 | 0.611 | 0.670 (W8) | 0.594 | Noisy: repeats at the same input vary by about ±0.04 |
-| F3 | 3 | -0.0348 | -0.0266 (W11) | -0.0344 | Mildly noisy; only x3 clearly matters |
+| F3 | 3 | -0.0348 | -0.0266 (W11) | -0.0344 | Mildly noisy; only x3 clearly matters. Posterior mean ties between x3 ≈ 0.40 and x3 ≈ 0.865; the answer is x3 ≈ 0.865, which has far more support (notebook §7) |
 | F4 | 4 | -4.026 | 0.233 (W7) | 0.117 | Sharp peak near (0.41, 0.42, 0.39, 0.45) |
 | F5 | 4 | 1088.9 | 4440.5 (W11) | 4440.6 | Appears saturated at the upper corner |
 | F6 | 5 | -0.714 | -0.251 (W9) | -0.308 | Noisy; steady climb from W4 |
@@ -31,7 +31,7 @@ The challenge: find the maximum of eight unknown functions (2D to 8D) with one q
 Diagnostics that guide those choices are in the notebook:
 
 - **Noise.** Week 1 resubmitted each function's best starter point. F2, F3 and F6 returned different values at the same input, while the others matched to 4+ decimals.
-- **Model trust.** All 16 forecasts for Weeks 10 and 11 landed within 2 predicted standard deviations of the actual result. Leave-one-out error ranges from 4% of the output spread (F8) to 65% (F2).
+- **Model trust.** In a retrospective check (today's model refitted on only the data available before each week), all 16 Week 10 and 11 results landed within 2 predicted standard deviations, and 11 of 16 within 1. These are not the forecasts made at the time; logged forecasts start in Week 12. Leave-one-out error ranges from 4% of the output spread (F8) to 65% (F2).
 - **Input relevance.** ARD length scales show, for example, that F3 depends almost only on x3, and F7 hardly on x3.
 
 ## Repository layout
@@ -43,7 +43,8 @@ data/predictions_log.csv      model forecast (mu, sd) and reason for each query,
 src/bbo/                      data loading, GP surrogate, acquisition, query search, config.yaml
 scripts/suggest_next.py       prints next week's eight portal strings
 notebooks/bbo_capstone.ipynb  analysis: progress, noise, model trust, input relevance, next queries
-tests/                        smoke tests (pytest)
+tests/                        tests (pytest)
+archive/                      pre-pipeline tracking spreadsheet, kept for the record only
 REFLECTIONS.md                week-by-week reasoning
 MODEL_CARD.md, DATASHEET.md   model and dataset documentation
 ```
@@ -52,7 +53,7 @@ MODEL_CARD.md, DATASHEET.md   model and dataset documentation
 
 ```bash
 pip install -r requirements.txt
-python -m pytest -q                                   # 15 tests, a few seconds
+python -m pytest -q                                   # 20 tests, a few seconds
 python scripts/suggest_next.py --week 12              # next queries; add --log to record forecasts
 jupyter notebook notebooks/bbo_capstone.ipynb
 ```
@@ -64,7 +65,7 @@ Each week: append the portal results to `data/submissions_log.csv`, update `conf
 - With 21 to 51 points in 2 to 8 dimensions, the GP is a rough guide, not a map. Large regions remain unexplored, especially in F7 and F8.
 - F1 is almost flat, so the GP has nothing to climb. The source may sit in an unsampled region.
 - The surrogate assumes the same noise level everywhere, and F4's sharp peak is smoothed over, so its noise estimate is partly misfit.
-- Forecasts were not logged for Weeks 4 to 9, so model accuracy for that period can only be checked after the fact.
+- Forecasts were not logged reproducibly before Week 12, so model accuracy for Weeks 1 to 11 can only be checked after the fact.
 
 ## License
 

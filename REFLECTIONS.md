@@ -112,7 +112,9 @@ The shape is clear. Week 1 repeated known points, Weeks 2 and 4–5 explored, an
 
 **Result.** F5 (4,440.489) and F8 (9.947) edged up. F4 (0.170), F6 (-0.363) and F7 (2.453) came in below their bests.
 
-**What I learned.** All eight predictions landed within about 1σ of the results, so locally the model was well calibrated.
+**What I learned.** The predictions landed close to the results, so locally the model looked well calibrated.
+
+**Looking back.** I did not keep those predictions in a reproducible form. Refitting today's model on the data up to Week 9 gives seven of eight Week 10 results within 1σ and all eight within 2σ (F6 was off by 1.1σ); see the notebook, section 4.
 
 ## Week 11
 
@@ -132,7 +134,7 @@ Queries chosen with the new pipeline (`python scripts/suggest_next.py --week 12`
 
 | Function | Query | Type | Why |
 | --- | --- | --- | --- |
-| F1 | 0.000000-0.000000 | Explore (space-filling) | Nothing to climb near the old readings. Look for a positive signal in the largest unsampled area |
+| F1 | 0.421062-0.463561 | Explore (space-filling) | Nothing to climb near the old readings. Look for a positive signal in the largest unsampled area, kept off the edges because corner probes have found nothing |
 | F2 | 0.694824-0.000000 | Exploit (posterior-mean max) | Noisy. Trust the smoothed model, not the single lucky 0.670 |
 | F3 | 0.999999-0.488251-0.867185 | Exploit (EI) | Small box around the best. The GP says x3 is the input that matters |
 | F4 | 0.426432-0.433546-0.390092-0.449045 | Exploit (EI) | Sharp peak, so only small steps around the smoothed best |
@@ -143,4 +145,4 @@ Queries chosen with the new pipeline (`python scripts/suggest_next.py --week 12`
 
 ## Week 13 (final round, plan)
 
-Pure exploitation, except where Week 12 opens something up (a positive F1 reading, or F5 still at 4,440 confirming saturation). For the noisy functions (F2, F3, F6), I will report as my final answer the point with the best posterior mean, not the single highest observation.
+Pure exploitation, except where Week 12 opens something up (a positive F1 reading, or F5 still at 4,440 confirming saturation). For the noisy functions (F2, F3, F6), I will report as my final answer the point with the best posterior mean, not the single highest observation. F3 is the exception to the rule: its posterior mean ties (within 0.00002, against noise of about 0.0085) between the W5 point at x3 ≈ 0.40 and the W11 point at x3 ≈ 0.865. I will report the x3 ≈ 0.865 region, which holds the top three observations and nine points in all, against two near x3 ≈ 0.40.

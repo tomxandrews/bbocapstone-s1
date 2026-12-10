@@ -42,7 +42,7 @@ def main():
     if args.log:
         new = pd.DataFrame(rows)
         if PRED_LOG.exists():
-            old = pd.read_csv(PRED_LOG)
+            old = pd.read_csv(PRED_LOG, float_precision="round_trip")  # no last-digit churn on rewrite
             old = old[~((old["week"] == args.week) & old["function"].isin(args.functions))]
             new = pd.concat([old, new]).sort_values(["week", "function"])
         new.to_csv(PRED_LOG, index=False)

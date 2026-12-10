@@ -32,7 +32,7 @@ Known properties:
 
 - **Noise.** Week 1 repeated each function's best starter point. F2 (difference 0.10), F3 (0.013) and F6 (0.050) are noisy; the rest matched to within 0.0015.
 - **Sampling bias.** Later queries cluster around each function's best region by design. Large regions are unsampled, especially in the higher-dimensional functions.
-- **Missing values.** None. Forecasts were not logged for Weeks 4–9.
+- **Missing values.** None. Reproducible forecasts start in Week 12. `archive/capstone_bbo_master_tracker.xlsx` is a pre-pipeline spreadsheet kept for the record; its outputs duplicate the submissions log and its predicted means are not used.
 
 ## Collection
 

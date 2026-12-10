@@ -1,15 +1,19 @@
 # Per-function settings for the next query. Edit these each week and record why.
 # acquisition: ucb | ei | max_mean | max_sd | maximin
+# bounds: [lo, hi] applied to every input, to keep the search off the edges
 # trust_region: search only within `radius` of `centre` (best_mean or best_observed)
 # fixed: {coordinate index (0-based): value} held constant during the search
 # Reasons use 1-based names (x1 = index 0) to match the notebook and docs.
 
 1:
   acquisition: maximin
+  bounds: [0.05, 0.95]
   reason: >
     Every query so far is ~0 and the only non-zero starter value is negative, so the
     GP has nothing to climb. Spend the query on the point furthest from all existing
-    data to look for the positive source.
+    data to look for the positive source. Kept inside [0.05, 0.95]: over the full box,
+    maximin picks the (0, 0) corner, and corner probes (incl. F1's W2 edge, -1e-124) found
+    nothing. The interior gap at ~(0.42, 0.46) is almost as far from the data (0.316 vs 0.321).
 2:
   acquisition: max_mean
   reason: >
