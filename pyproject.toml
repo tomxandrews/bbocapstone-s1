@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bbo"
+version = "0.2.0"
+description = "Bayesian black-box optimisation capstone: GP surrogate, acquisition and weekly query suggestion"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "numpy>=1.24,<2.3",
+    "scipy>=1.10,<1.16",
+    "pandas>=2.0,<2.3",
+    "scikit-learn>=1.2,<1.7",
+    "matplotlib>=3.7,<3.10",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0", "jupyter>=1.0", "nbconvert>=7.0", "ipykernel>=6.0"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+bbo = ["config.yaml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

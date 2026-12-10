@@ -1,19 +1,18 @@
-import sys
-from pathlib import Path
-
 import numpy as np
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-
-from bbo import DIMS, format_query, get_dataset, load_config, load_submissions, parse_query, suggest, validate_query  # noqa: E402
+from bbo import DIMS, format_query, get_dataset, load_config, load_submissions, parse_query, suggest, validate_query
 
 STARTER_N = {1: 10, 2: 10, 3: 15, 4: 30, 5: 20, 6: 20, 7: 30, 8: 40}
 
 
+N_WEEKS = int(load_submissions()["week"].max())
+
+
 def test_submissions_log_complete():
     s = load_submissions()
-    assert len(s) == 88
+    assert sorted(s["week"].unique()) == list(range(1, N_WEEKS + 1))
+    assert len(s) == 8 * N_WEEKS
     assert s.groupby("week")["function"].nunique().eq(8).all()
     for _, r in s.iterrows():
         assert len(r.x) == DIMS[r.function]
@@ -22,14 +21,14 @@ def test_submissions_log_complete():
 @pytest.mark.parametrize("fid", list(DIMS))
 def test_dataset_shapes(fid):
     X, y = get_dataset(fid)
-    assert X.shape == (STARTER_N[fid] + 11, DIMS[fid])
+    assert X.shape == (STARTER_N[fid] + N_WEEKS, DIMS[fid])
     assert len(y) == len(X)
     X0, _ = get_dataset(fid, up_to_week=0)
     assert len(X0) == STARTER_N[fid]
 
 
 def test_total_observations():
-    assert sum(len(get_dataset(f)[1]) for f in DIMS) == 263
+    assert sum(len(get_dataset(f)[1]) for f in DIMS) == 175 + 8 * N_WEEKS
 
 
 def test_query_format_roundtrip():
