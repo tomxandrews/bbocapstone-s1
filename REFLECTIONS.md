@@ -19,6 +19,7 @@ Each query is classified by its distance to the nearest point already observed: 
 | W9 | Exploit ★ | Exploit | Exploit | Exploit | Exploit ★ | Local ★ | Local ★ | Local ★ |
 | W10 | Exploit | Exploit | Exploit | Exploit | Exploit ★ | Exploit | Local | Local ★ |
 | W11 | Exploit | Exploit | Exploit ★ | Exploit | Exploit ★ | Exploit | Exploit ★ | Exploit ★ |
+| W12 | Explore | Repeat | Exploit | Exploit | Explore ★ | Local | Local ★ | Local ★ |
 
 The shape is clear. Week 1 repeated known points, Weeks 2 and 4–5 explored, and from Week 7 almost everything was local refinement. The W1 ★s on F6–F8 are noise or rounding on repeated points, not real improvements, and F1's ★s are changes of about 1e-11 around zero.
 
@@ -128,21 +129,42 @@ The shape is clear. Week 1 repeated known points, Weeks 2 and 4–5 explored, an
 
 ---
 
-## Week 12 (planned, results pending)
+## Week 12: the first round with logged forecasts
 
-Queries chosen with the new pipeline (`python scripts/suggest_next.py --week 12`). Settings and reasons are in [`src/bbo/config.yaml`](src/bbo/config.yaml).
+**Method.** Queries came from the new pipeline (`python scripts/suggest_next.py --week 12`), with each function's settings and reason in [`src/bbo/config.yaml`](src/bbo/config.yaml) and each forecast logged in [`data/predictions_log.csv`](data/predictions_log.csv) before submission. F1 and F5 were deliberate probes; the rest were local or exploitative.
 
-| Function | Query | Type | Why |
-| --- | --- | --- | --- |
-| F1 | 0.421062-0.463561 | Explore (space-filling) | Nothing to climb near the old readings. Look for a positive signal in the largest unsampled area, kept off the edges because corner probes have found nothing |
-| F2 | 0.694824-0.000000 | Exploit (posterior-mean max) | Noisy. Trust the smoothed model, not the single lucky 0.670 |
-| F3 | 0.999999-0.488251-0.867185 | Exploit (EI) | Small box around the best. The GP says x3 is the input that matters |
-| F4 | 0.426432-0.433546-0.390092-0.449045 | Exploit (EI) | Sharp peak, so only small steps around the smoothed best |
-| F5 | 0.999999-0.999999-0.999999-0.999999 | Probe | Does x2 matter once the other three inputs are at their maximum? |
-| F6 | 0.524141-0.368189-0.710000-0.646851-0.000000 | Local (UCB, β = 0.5) | Noisy; small box around the smoothed best |
-| F7 | 0.000000-0.106737-0.540738-0.311976-0.358413-0.702831 | Local (UCB, β = 1) | Still climbing; x1 held at 0 |
-| F8 | 0.082498-0.185000-0.132322-0.132009-0.999999-0.525000-0.202471-0.250000 | Local (UCB, β = 1) | Small steady gains; x5 held at 1 |
+| Function | Query | Type | Forecast | Result | Error (sd) |
+| --- | --- | --- | --- | --- | --- |
+| F1 | 0.000000-0.000000 | Explore (space-filling) | -0.0004 ± 0.0011 | 2.3e-248 | 0.4 |
+| F2 | 0.694824-0.000000 | Exploit (posterior-mean max) | 0.595 ± 0.041 | 0.544 | -1.2 |
+| F3 | 0.999999-0.488251-0.867185 | Exploit (EI) | -0.0343 ± 0.0091 | -0.0334 | 0.1 |
+| F4 | 0.426432-0.433546-0.390092-0.449045 | Exploit (EI) | 0.128 ± 0.190 | 0.047 | -0.4 |
+| F5 | 0.999999-0.999999-0.999999-0.999999 | Probe (max uncertainty along x2) | 4,444 ± 6 | **8,662** | **+714** |
+| F6 | 0.524141-0.368189-0.710000-0.646851-0.000000 | Local (UCB, β = 0.5) | -0.280 ± 0.064 | -0.426 | -2.3 |
+| F7 | 0.000000-0.106737-0.540738-0.311976-0.358413-0.702831 | Local (UCB, β = 1) | 2.640 ± 0.115 | **2.623** ★ | -0.2 |
+| F8 | 0.082498-0.185000-0.132322-0.132009-0.999999-0.525000-0.202471-0.250000 | Local (UCB, β = 1) | 9.968 ± 0.007 | **9.965** ★ | -0.5 |
 
-## Week 13 (final round, plan)
+**Result.** New bests on F5, F7 and F8. Five of eight results landed within 1 forecast sd and six within 2.
 
-Pure exploitation, except where Week 12 opens something up (a positive F1 reading, or F5 still at 4,440 confirming saturation). For the noisy functions (F2, F3, F6), I will report as my final answer the point with the best posterior mean, not the single highest observation. F3 is the exception to the rule: its posterior mean ties (within 0.00002, against noise of about 0.0085) between the W5 point at x3 ≈ 0.40 and the W11 point at x3 ≈ 0.865. I will report the x3 ≈ 0.865 region, which holds the top three observations and nine points in all, against two near x3 ≈ 0.40.
+**What I learned.**
+
+- **F5 was not saturated.** I had called it a plateau since Week 5, because [1, 0, 1, 1] and [1, 1, 1, 0] both returned 4,440.48. I had never tried the all-ones corner itself (the nearest point was 0.79 away), and it returned 8,662, nearly double. The model was certain (sd 6) and wrong by over 700 sd. Its uncertainty only covers what the data can show; a corner no point had reached was outside it. The probe was worth more than any of the eleven local steps before it.
+- **F6 did not follow the model's trend.** The GP pointed toward higher x3; at x3 = 0.71 the result was 2.3 sd below forecast. For Week 13 I stay next to the two best observations instead.
+- **F1's corner probe found nothing**, like the edge probes in Weeks 2 and 5. A review had suggested an interior point, (0.42, 0.46), instead; I kept the corner.
+
+## Week 13 (final round, queries chosen)
+
+Every query below is logged with its forecast. All are exploitation except F1. F3, F5 and F6 deliberately re-measure the point I expect to report.
+
+| Function | Query | Why |
+| --- | --- | --- |
+| F1 | 0.421062-0.463561 | Still nothing to climb. The largest untried interior gap, after three corner or edge probes found nothing |
+| F2 | 0.693346-0.000000 | Posterior-mean maximum. UCB, EI and max mean all land at x1 ≈ 0.693, so the model sees no better x1 nearby |
+| F3 | 0.999999-0.578251-0.866777 | Near-repeat of the W11 best (-0.0266), the reported answer, to firm up a noisy estimate |
+| F4 | 0.421947-0.429440-0.393457-0.444876 | EI in a 0.03 box around the smoothed best; the peak is sharp |
+| F5 | 0.999999-0.999999-0.999999-0.999999 | Repeat the 8,662 corner. Every input is at its upper bound, and every nearby point is predicted lower |
+| F6 | 0.503309-0.355000-0.645000-0.685000-0.007000 | Posterior-mean maximum within 0.015 of the two best observations (W9 -0.251, W11 -0.263) |
+| F7 | 0.000000-0.151269-0.589526-0.286148-0.342580-0.710278 | EI with no exploration bonus around the W12 best; x1 held at 0 |
+| F8 | 0.086799-0.218017-0.121800-0.156491-0.999999-0.521661-0.222677-0.300000 | EI with no exploration bonus around the W12 best; x5 held at 1 |
+
+**Final answers.** Deterministic functions report their best measured value. Noisy functions (F2, F3, F6) report the observed point with the highest posterior mean, because a single high reading there is partly luck. Where two separate regions are statistically tied, the region with more data wins, which settles F3 on x3 ≈ 0.865. The notebook (section 7) builds the table, and I will regenerate it after Week 13.
