@@ -172,3 +172,22 @@ def test_record_results_checks():
     assert any("F1: input" in e for e in rr.check(_results(bad_dim), nxt, log))
     bad_out = good[:-1] + [(8, good[-1][1], float("nan"))]
     assert any("F8: output" in e for e in rr.check(_results(bad_out), nxt, log))
+
+
+# ---- report ---------------------------------------------------------------------
+def test_forecast_check_matches_logged_queries():
+    from bbo.report import forecast_check
+    fc = forecast_check()
+    assert set(fc["week"]) >= {12}
+    assert fc["as logged"].all()                  # every submitted query is the one whose forecast was logged
+
+
+def test_final_answers_settles_f3_on_the_well_sampled_region():
+    from bbo import model_options
+    from bbo.report import final_answers
+    from bbo.surrogate import Surrogate
+    cfg = load_config()
+    models = {f: Surrogate(DIMS[f], **model_options(cfg[f])).fit(*get_dataset(f)) for f in (3, 5)}
+    fa = final_answers(models)
+    assert float(fa.loc[3, "answer"].split("-")[2]) > 0.8              # x3 ~0.865, not the W5 point at 0.40
+    assert fa.loc[5, "observed y"] == get_dataset(5)[1].max()           # deterministic: best measured value

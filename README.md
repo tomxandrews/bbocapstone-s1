@@ -4,18 +4,18 @@ Imperial College London / Emeritus, Professional Certificate in Machine Learning
 
 The challenge: find the maximum of eight unknown functions (2D to 8D) with one query per function per week. Each week I review the data, choose one input per function, submit it to the portal, get the output back, and reflect on what it taught me. The brief rewards a sound, data-driven process and honest reflection more than hitting the true maximum.
 
-## Results after 11 of 13 rounds
+## Results after 12 of 13 rounds
 
 | Function | Dim | Starter best | Best so far (week) | Model's best estimate | Notes |
 | --- | --- | --- | --- | --- | --- |
-| F1 | 2 | 0.0 | ~1e-11 (W9) | ~0 | Flat at 0 almost everywhere; positive peak not found yet |
-| F2 | 2 | 0.611 | 0.670 (W8) | 0.594 | Noisy: repeats at the same input vary by about ±0.04 |
-| F3 | 3 | -0.0348 | -0.0266 (W11) | -0.0344 | Mildly noisy; only x3 clearly matters. Posterior mean ties between x3 ≈ 0.40 and x3 ≈ 0.865; the answer is x3 ≈ 0.865, which has far more support (notebook §7) |
-| F4 | 4 | -4.026 | 0.233 (W7) | 0.117 | Sharp peak near (0.41, 0.42, 0.39, 0.45) |
-| F5 | 4 | 1088.9 | 4440.5 (W11) | 4440.6 | Appears saturated at the upper corner |
-| F6 | 5 | -0.714 | -0.251 (W9) | -0.308 | Noisy; steady climb from W4 |
-| F7 | 6 | 1.365 | 2.610 (W11) | 2.610 | Still improving; x1 = 0 best since W4 |
-| F8 | 8 | 9.598 | 9.954 (W11) | 9.954 | Small steady gains; x5 at the upper bound |
+| F1 | 2 | 0.0 | ~1e-11 (W9) | ~0 | Flat at 0 almost everywhere; positive peak not found. Three corner or edge probes (W2, W5, W12) returned 1e-124 to 1e-248 |
+| F2 | 2 | 0.611 | 0.670 (W8) | 0.588 | Noisy: repeats at the same input vary by about ±0.04 |
+| F3 | 3 | -0.0348 | -0.0266 (W11) | -0.0342 | Mildly noisy; only x3 clearly matters. Posterior mean ties between x3 ≈ 0.40 and x3 ≈ 0.865; the answer is x3 ≈ 0.865, which has far more support (notebook §7) |
+| F4 | 4 | -4.026 | 0.233 (W7) | 0.109 | Sharp peak near (0.41, 0.42, 0.39, 0.45) |
+| F5 | 4 | 1088.9 | 8662.4 (W12) | 8662.4 | The W12 probe at the all-ones corner doubled the 4,440 plateau; every input is now at its upper bound |
+| F6 | 5 | -0.714 | -0.251 (W9) | -0.326 | Noisy (sd ~0.08); W12 fell to -0.426, 2.3 sd below forecast |
+| F7 | 6 | 1.365 | 2.623 (W12) | 2.623 | Still improving; x1 = 0 best since W4 |
+| F8 | 8 | 9.598 | 9.965 (W12) | 9.965 | Small steady gains; x5 at the upper bound |
 
 "Model's best estimate" is the highest GP posterior mean among the observed points. Where it is well below the best observation, the function is noisy and that observation was partly luck. See the [notebook](notebooks/bbo_capstone.ipynb), section 7.
 
@@ -31,7 +31,7 @@ The challenge: find the maximum of eight unknown functions (2D to 8D) with one q
 Diagnostics that guide those choices are in the notebook:
 
 - **Noise.** Week 1 resubmitted each function's best starter point. F2, F3 and F6 returned different values at the same input, while the others matched to 4+ decimals.
-- **Model trust.** In a retrospective check (today's model refitted on only the data available before each week), all 16 Week 10 and 11 results landed within 2 predicted standard deviations, and 11 of 16 within 1. These are not the forecasts made at the time; logged forecasts start in Week 12. Leave-one-out error ranges from 4% of the output spread (F8) to 65% (F2).
+- **Model trust.** In a retrospective check (today's model refitted on only the data available before each week), all 16 Week 10 and 11 results landed within 2 predicted standard deviations, and 11 of 16 within 1. These are not the forecasts made at the time. The real Week 12 forecasts, logged before submission, did worse: 5 of 8 within 1 sd and 6 of 8 within 2. F6 came in 2.3 sd low, and F5's corner probe returned 8,662 against a forecast of 4,444 ± 6, a miss of over 700 sd: the nearest observed point was 0.79 away, so the model was extrapolating. Leave-one-out error ranges from 4% of the output spread (F8) to 65% (F2).
 - **Input relevance.** ARD length scales show, for example, that F3 depends almost only on x3, and F7 hardly on x3.
 
 ## Repository layout
@@ -59,7 +59,7 @@ Python 3.11 to 3.13 (CI tests 3.12 and 3.13).
 
 ```bash
 make setup-lock          # exact tested versions (or `make setup` for the version ranges)
-make test                # 33 tests, a few seconds
+make test                # 35 tests, a few seconds
 make suggest WEEK=13     # next week's queries
 make notebook            # re-run the analysis notebook in place
 ```
