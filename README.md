@@ -4,20 +4,22 @@ Imperial College London / Emeritus, Professional Certificate in Machine Learning
 
 The challenge: find the maximum of eight unknown functions (2D to 8D) with one query per function per week. Each week I review the data, choose one input per function, submit it to the portal, get the output back, and reflect on what it taught me. The brief rewards a sound, data-driven process and honest reflection more than hitting the true maximum.
 
-## Results after 12 of 13 rounds
+## Final results (13 rounds)
 
-| Function | Dim | Starter best | Best so far (week) | Model's best estimate | Notes |
-| --- | --- | --- | --- | --- | --- |
-| F1 | 2 | 0.0 | ~1e-11 (W9) | ~0 | Flat at 0 almost everywhere; positive peak not found. Three corner or edge probes (W2, W5, W12) returned 1e-124 to 1e-248 |
-| F2 | 2 | 0.611 | 0.670 (W8) | 0.588 | Noisy: repeats at the same input vary by about ±0.04 |
-| F3 | 3 | -0.0348 | -0.0266 (W11) | -0.0342 | Mildly noisy; only x3 clearly matters. Posterior mean ties between x3 ≈ 0.40 and x3 ≈ 0.865; the answer is x3 ≈ 0.865, which has far more support (notebook §7) |
-| F4 | 4 | -4.026 | 0.233 (W7) | 0.109 | Sharp peak near (0.41, 0.42, 0.39, 0.45) |
-| F5 | 4 | 1088.9 | 8662.4 (W12) | 8662.4 | The W12 probe at the all-ones corner doubled the 4,440 plateau; every input is now at its upper bound |
-| F6 | 5 | -0.714 | -0.251 (W9) | -0.326 | Noisy (sd ~0.08); W12 fell to -0.426, 2.3 sd below forecast |
-| F7 | 6 | 1.365 | 2.623 (W12) | 2.623 | Still improving; x1 = 0 best since W4 |
-| F8 | 8 | 9.598 | 9.965 (W12) | 9.965 | Small steady gains; x5 at the upper bound |
+Each function's answer is its best measured value: the highest output the portal returned, at the input that produced it.
 
-"Model's best estimate" is the highest GP posterior mean among the observed points. Where it is well below the best observation, the function is noisy and that observation was partly luck. See the [notebook](notebooks/bbo_capstone.ipynb), section 7.
+| Function | Dim | Starter best | Answer: best measured (week) | Input | Model's best estimate | Notes |
+| --- | --- | --- | --- | --- | --- | --- |
+| F1 | 2 | 0.0 | ~1e-11 (W9) | 0.642499-0.747846 | ~0 | Flat at 0 almost everywhere; positive peak not found. Corner and edge probes returned ~0; the W13 interior probe returned -0.0066, the first clear signal |
+| F2 | 2 | 0.611 | 0.670 (W8) | 0.695040-0.011192 | 0.592 | Noisy: repeats at the same input vary by about ±0.04 (W13 near it: 0.621) |
+| F3 | 3 | -0.0348 | -0.0266 (W11) | 0.999999-0.588251-0.865000 | -0.0341 | Mildly noisy; only x3 clearly matters |
+| F4 | 4 | -4.026 | 0.233 (W7) | 0.413228-0.419252-0.384659-0.444954 | 0.137 | Sharp peak; W13 about 0.01 away returned 0.226 |
+| F5 | 4 | 1088.9 | 8662.405 (W12, W13) | 0.999999-0.999999-0.999999-0.999999 | 8662.4 | The all-ones corner doubled the 4,440 plateau; W13 repeated it to every digit |
+| F6 | 5 | -0.714 | -0.251 (W9) | 0.518309-0.370000-0.630000-0.670000-0.022000 | -0.316 | Noisy (sd ~0.08) |
+| F7 | 6 | 1.365 | 2.639 (W13) | 0.000000-0.151269-0.589526-0.286148-0.342580-0.710278 | 2.639 | Improved until the last round; x1 = 0 best since W4 |
+| F8 | 8 | 9.598 | 9.965 (W12) | 0.082498-0.185000-0.132322-0.132009-0.999999-0.525000-0.202471-0.250000 | 9.965 | Small steady gains; x5 at the upper bound |
+
+"Model's best estimate" is the highest GP posterior mean among the observed points. Where it is well below the best measurement (F2, F6), the function is noisy and that measurement was partly luck. See the [notebook](notebooks/bbo_capstone.ipynb), section 7.
 
 ![Progress by week](figures/progress.png)
 

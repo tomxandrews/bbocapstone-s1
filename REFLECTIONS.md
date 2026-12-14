@@ -167,7 +167,7 @@ Every query below is logged with its forecast. All are exploitation except F1. F
 | F7 | 0.000000-0.151269-0.589526-0.286148-0.342580-0.710278 | EI with no exploration bonus around the W12 best; x1 held at 0 |
 | F8 | 0.086799-0.218017-0.121800-0.156491-0.999999-0.521661-0.222677-0.300000 | EI with no exploration bonus around the W12 best; x5 held at 1 |
 
-**Final answers.** Deterministic functions report their best measured value. Noisy functions (F2, F3, F6) report the observed point with the highest posterior mean, because a single high reading there is partly luck. Where two separate regions are statistically tied, the region with more data wins, which settles F3 on x3 ≈ 0.865. The notebook (section 7) builds the table, and I will regenerate it after Week 13.
+**Final answers (as planned before W13).** Deterministic functions report their best measured value; noisy functions (F2, F3, F6) the observed point with the highest posterior mean. After Week 13 I changed this: see below.
 
 ## Week 13 results (final round)
 
@@ -190,3 +190,5 @@ Every query below is logged with its forecast. All are exploitation except F1. F
 - **F1 finally showed a signal.** The interior point returned -0.0066, hundreds of millions of times larger in size than any earlier F1 value. It is negative, like the one non-zero starter value, so the interior is where F1's structure lives; the twelve weeks spent near zero and at the corners never reached it.
 - **F4's sharp peak was nearly found again.** 0.226 is within 0.007 of the W7 best, about 0.01 per input away from it.
 - **F8's exploitation slightly undershot.** EI with no exploration bonus forecast 9.970 ± 0.003 and got 9.964, just below the W12 best; the model was overconfident at the smallest scale.
+
+**Final answers.** Every function reports its best measured value, the highest output actually returned. The posterior-mean rule I had planned for the noisy functions would have picked F6's W12 point, which measured -0.426, because the GP's trend in x3 lifted its predicted value above the W9 point that measured -0.251. Reporting a point the portal scored 0.18 lower, on the strength of a trend that same point contradicted, made no sense, so the answers are now the true measured maxima, with the posterior mean shown alongside (notebook section 7, README).
