@@ -168,3 +168,25 @@ Every query below is logged with its forecast. All are exploitation except F1. F
 | F8 | 0.086799-0.218017-0.121800-0.156491-0.999999-0.521661-0.222677-0.300000 | EI with no exploration bonus around the W12 best; x5 held at 1 |
 
 **Final answers.** Deterministic functions report their best measured value. Noisy functions (F2, F3, F6) report the observed point with the highest posterior mean, because a single high reading there is partly luck. Where two separate regions are statistically tied, the region with more data wins, which settles F3 on x3 ≈ 0.865. The notebook (section 7) builds the table, and I will regenerate it after Week 13.
+
+## Week 13 results (final round)
+
+| Function | Query | Forecast | Result | Error (sd) | Best so far |
+| --- | --- | --- | --- | --- | --- |
+| F1 | 0.421062-0.463561 | -0.0004 ± 0.0010 | -0.0066 | -6.2 | 9.6e-12 (W9) |
+| F2 | 0.693346-0.000000 | 0.588 ± 0.042 | 0.621 | 0.8 | 0.670 (W8) |
+| F3 | 0.999999-0.578251-0.866777 | -0.0342 ± 0.0087 | -0.0333 | 0.1 | -0.0266 (W11) |
+| F4 | 0.421947-0.429440-0.393457-0.444876 | 0.116 ± 0.176 | 0.226 | 0.6 | 0.233 (W7) |
+| F5 | 0.999999-0.999999-0.999999-0.999999 | 8,662.40 ± 0.31 | 8,662.41 | 0.0 | 8,662.41 (W12), repeated exactly |
+| F6 | 0.503309-0.355000-0.645000-0.685000-0.007000 | -0.344 ± 0.084 | -0.285 | 0.7 | -0.251 (W9) |
+| F7 | 0.000000-0.151269-0.589526-0.286148-0.342580-0.710278 | 2.660 ± 0.014 | **2.639** ★ | -1.4 | new best |
+| F8 | 0.086799-0.218017-0.121800-0.156491-0.999999-0.521661-0.222677-0.300000 | 9.970 ± 0.003 | 9.964 | -2.4 | 9.965 (W12) |
+
+**Result.** One new best (F7). Six of eight results landed within 1.5 forecast sd; F8 was 2.4 sd low and F1 6.2 sd low.
+
+**What I learned.**
+
+- **F5's corner is real.** The repeat returned exactly 8,662.405001248297, the same value to every digit, so F5 is deterministic and the corner is the answer.
+- **F1 finally showed a signal.** The interior point returned -0.0066, about a billion times larger in size than any earlier F1 value. It is negative, like the one non-zero starter value, so the interior is where F1's structure lives; the twelve weeks spent near zero and at the corners never reached it.
+- **F4's sharp peak was nearly found again.** 0.226 is within 0.007 of the W7 best, about 0.01 per input away from it.
+- **F8's exploitation slightly undershot.** EI with no exploration bonus forecast 9.970 ± 0.003 and got 9.964, just below the W12 best; the model was overconfident at the smallest scale.
