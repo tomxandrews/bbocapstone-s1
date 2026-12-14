@@ -187,6 +187,6 @@ Every query below is logged with its forecast. All are exploitation except F1. F
 **What I learned.**
 
 - **F5's corner is real.** The repeat returned exactly 8,662.405001248297, the same value to every digit, so F5 is deterministic and the corner is the answer.
-- **F1 finally showed a signal.** The interior point returned -0.0066, about a billion times larger in size than any earlier F1 value. It is negative, like the one non-zero starter value, so the interior is where F1's structure lives; the twelve weeks spent near zero and at the corners never reached it.
+- **F1 finally showed a signal.** The interior point returned -0.0066, hundreds of millions of times larger in size than any earlier F1 value. It is negative, like the one non-zero starter value, so the interior is where F1's structure lives; the twelve weeks spent near zero and at the corners never reached it.
 - **F4's sharp peak was nearly found again.** 0.226 is within 0.007 of the W7 best, about 0.01 per input away from it.
 - **F8's exploitation slightly undershot.** EI with no exploration bonus forecast 9.970 ± 0.003 and got 9.964, just below the W12 best; the model was overconfident at the smallest scale.
