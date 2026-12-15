@@ -19,7 +19,7 @@ Each function's answer is its best measured value: the highest output the portal
 | F7 | 6 | 1.365 | 2.639 (W13) | 0.000000-0.151269-0.589526-0.286148-0.342580-0.710278 | 2.639 | Improved until the last round; x1 = 0 best since W4 |
 | F8 | 8 | 9.598 | 9.965 (W12) | 0.082498-0.185000-0.132322-0.132009-0.999999-0.525000-0.202471-0.250000 | 9.965 | Small steady gains; x5 at the upper bound |
 
-"Model's best estimate" is the highest GP posterior mean among the observed points. Where it is well below the best measurement (F2, F6), the function is noisy and that measurement was partly luck. See the [notebook](notebooks/bbo_capstone.ipynb), section 7.
+"Model's best estimate" is the highest GP posterior mean among the observed points. Where it is well below the best measurement (F2, F6), the function is noisy and that measurement was partly luck. See the [notebook](notebooks/bbo_capstone.ipynb), section 7. What worked, what didn't, and what I would change are in the [Conclusions](REFLECTIONS.md#conclusions).
 
 ![Progress by week](figures/progress.png)
 
