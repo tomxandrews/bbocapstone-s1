@@ -20,6 +20,7 @@ Each query is classified by its distance to the nearest point already observed: 
 | W10 | Exploit | Exploit | Exploit | Exploit | Exploit ★ | Exploit | Local | Local ★ |
 | W11 | Exploit | Exploit | Exploit ★ | Exploit | Exploit ★ | Exploit | Exploit ★ | Exploit ★ |
 | W12 | Explore | Repeat | Exploit | Exploit | Explore ★ | Local | Local ★ | Local ★ |
+| W13 | Explore | Exploit | Exploit | Exploit | Repeat | Exploit | Local ★ | Local |
 
 The shape is clear. Week 1 repeated known points, Weeks 2 and 4–5 explored, and from Week 7 almost everything was local refinement. The W1 ★s on F6–F8 are noise or rounding on repeated points, not real improvements, and F1's ★s are changes of about 1e-11 around zero.
 
@@ -167,4 +168,56 @@ Every query below is logged with its forecast. All are exploitation except F1. F
 | F7 | 0.000000-0.151269-0.589526-0.286148-0.342580-0.710278 | EI with no exploration bonus around the W12 best; x1 held at 0 |
 | F8 | 0.086799-0.218017-0.121800-0.156491-0.999999-0.521661-0.222677-0.300000 | EI with no exploration bonus around the W12 best; x5 held at 1 |
 
-**Final answers.** Deterministic functions report their best measured value. Noisy functions (F2, F3, F6) report the observed point with the highest posterior mean, because a single high reading there is partly luck. Where two separate regions are statistically tied, the region with more data wins, which settles F3 on x3 ≈ 0.865. The notebook (section 7) builds the table, and I will regenerate it after Week 13.
+**Final answers (as planned before W13).** Deterministic functions report their best measured value; noisy functions (F2, F3, F6) the observed point with the highest posterior mean. After Week 13 I changed this: see below.
+
+## Week 13 results (final round)
+
+| Function | Query | Forecast | Result | Error (sd) | Best so far |
+| --- | --- | --- | --- | --- | --- |
+| F1 | 0.421062-0.463561 | -0.0004 ± 0.0010 | -0.0066 | -6.2 | 9.6e-12 (W9) |
+| F2 | 0.693346-0.000000 | 0.588 ± 0.042 | 0.621 | 0.8 | 0.670 (W8) |
+| F3 | 0.999999-0.578251-0.866777 | -0.0342 ± 0.0087 | -0.0333 | 0.1 | -0.0266 (W11) |
+| F4 | 0.421947-0.429440-0.393457-0.444876 | 0.116 ± 0.176 | 0.226 | 0.6 | 0.233 (W7) |
+| F5 | 0.999999-0.999999-0.999999-0.999999 | 8,662.40 ± 0.31 | 8,662.41 | 0.0 | 8,662.41 (W12), repeated exactly |
+| F6 | 0.503309-0.355000-0.645000-0.685000-0.007000 | -0.344 ± 0.084 | -0.285 | 0.7 | -0.251 (W9) |
+| F7 | 0.000000-0.151269-0.589526-0.286148-0.342580-0.710278 | 2.660 ± 0.014 | **2.639** ★ | -1.4 | new best |
+| F8 | 0.086799-0.218017-0.121800-0.156491-0.999999-0.521661-0.222677-0.300000 | 9.970 ± 0.003 | 9.964 | -2.4 | 9.965 (W12) |
+
+**Result.** One new best (F7). Six of eight results landed within 1.5 forecast sd; F8 was 2.4 sd low and F1 6.2 sd low.
+
+**What I learned.**
+
+- **F5's corner is real.** The repeat returned exactly 8,662.405001248297, the same value to every digit, so F5 is deterministic and the corner is the answer.
+- **F1 finally showed a signal.** The interior point returned -0.0066, hundreds of millions of times larger in size than any earlier F1 value. It is negative, like the one non-zero starter value, so the interior is where F1's structure lives; the twelve weeks spent near zero and at the corners never reached it.
+- **F4's sharp peak was nearly found again.** 0.226 is within 0.007 of the W7 best, about 0.01 per input away from it.
+- **F8's exploitation slightly undershot.** EI with no exploration bonus forecast 9.970 ± 0.003 and got 9.964, just below the W12 best; the model was overconfident at the smallest scale.
+
+**Final answers.** Every function reports its best measured value, the highest output actually returned. The posterior-mean rule I had planned for the noisy functions would have picked F6's W12 point, which measured -0.426, because the GP's trend in x3 lifted its predicted value above the W9 point that measured -0.251. Reporting a point the portal scored 0.18 lower, on the strength of a trend that same point contradicted, made no sense, so the answers are now the true measured maxima, with the posterior mean shown alongside (notebook section 7, README).
+
+---
+
+## Conclusions
+
+**Where each function ended.** Final answers are the best measured values (README, notebook section 7). Against the starter data, F4 went from -4.03 to 0.233, F5 from 1,089 to 8,662, F6 from -0.714 to -0.251, F7 from 1.36 to 2.64, and F8 from 9.60 to 9.96. F2 (0.611 to 0.670) and F3 (-0.0348 to -0.0266) moved by about their noise, so those gains are small and partly luck. F1 was never solved: twelve rounds returned values around zero, and only the final interior probe found any structure.
+
+**What worked.**
+
+- **Local refinement on the smooth, deterministic functions.** F7 and F8 improved in most rounds from Week 7 to the end, and the logged forecasts for them were accurate to within about 1.5 sd until F8 in the last round.
+- **Measuring the noise.** The accidental Week 1 repeats separated noisy functions (F2, F3, F6) from deterministic ones. That shaped every later choice: noise-aware incumbents, repeats of the noisy answers in Week 13, and not chasing single lucky readings on F2.
+- **Logging forecasts before each result.** From Week 12 the model's predictions were written down before submission, so its calibration can be checked rather than assumed. Of 16 logged forecasts, 10 landed within 1 sd and 12 within 2 sd. For a well-calibrated model that would be about 11 and 15, so the model was about right in the middle and overconfident in the tails.
+
+**What did not work.**
+
+- **Trusting the model where it had no data.** The largest single gain of the project, F5's all-ones corner (4,440 to 8,662), came from a probe the GP rated as certain to fail (forecast 4,444 ± 6). Its uncertainty only reflects distance from points it has seen, and nothing had been near that corner. I had called F5 "plateaued" for seven weeks.
+- **Exploring F1 at the edges.** Three corner or edge probes returned values as small as 1e-248. The interior gap I left until the last round was where the first real signal was.
+- **Following a fitted trend on a noisy function.** F6's GP pointed to higher x3; the W12 query there scored -0.426, 2.3 sd below forecast.
+- **Spending rounds on repeats.** Week 1 resubmitted known points. That told me about noise but spent a round of eight queries without exploring.
+
+**What I would do differently.**
+
+1. Start with a space-filling design for every function, including corners and the interior, before any local search. With 13 queries each, finding the right region matters more than refining it, as F5 and F1 show.
+2. Log a forecast with every query from Week 1, so calibration problems show up early rather than in the last two rounds.
+3. Treat the GP's sd as a lower bound on the real uncertainty far from data, and reserve a share of queries for points the model cannot judge.
+4. For noisy functions, budget repeats on purpose, rather than learning about noise by accident.
+5. Decide the rule for reporting final answers before seeing the results. Changing the rule after Week 13 to report the best measured value was the right call for this challenge, but it should have been fixed in advance.
+

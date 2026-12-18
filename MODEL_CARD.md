@@ -30,7 +30,7 @@ Not suitable for large datasets (GP cost grows as N³), for hard safety constrai
 | W3–W6 | Mix of exploration and local moves, many adjusted by hand from GP suggestions and plots | Big gains on F4 (into positive values, W4), F5 (4440, W4) and F7 (2.17, W4). Early beliefs about F3, F6 and F8 were overturned (see REFLECTIONS.md) |
 | W7–W11 | Mostly local search around each incumbent, with some inputs held at bounds | Steady gains on F6, F7 and F8. F4 showed a sharp peak (W11 fell to -0.11, about 0.01 from the W7 best) |
 | W12 | This pipeline: per-function config with written reasons and logged forecasts. F1 and F5 spent on deliberate probes | F5's corner probe doubled its best (4,440 to 8,662); new bests on F7 and F8; F6 fell 2.3 sd below forecast |
-| W13 | Final round: exploitation everywhere except F1 (still nothing to climb); F3, F5 and F6 re-measure their chosen answers | Last chance to improve; repeats firm up the noisy answers |
+| W13 | Final round: exploitation everywhere except F1 (still nothing to climb); F3, F5 and F6 re-measure their expected answers | Last chance to improve; repeats firm up the noisy answers |
 
 ## Evaluation
 

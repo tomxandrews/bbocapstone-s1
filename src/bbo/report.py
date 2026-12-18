@@ -42,37 +42,18 @@ def kernel_comparison(model_kwargs: dict | None = None) -> pd.DataFrame:
 
 
 def final_answers(models: dict[int, Surrogate]) -> pd.DataFrame:
-    """The point reported as each function's answer, and why.
+    """The point reported as each function's answer: the best measured value, for every function.
 
-    Deterministic functions: the best observation (it is a measured value, no luck involved).
-    Noisy functions (F2, F3, F6): the observed point with the highest posterior mean. If another observed
-    point more than 0.1 away is statistically tied with it (posterior mean within a quarter of the noise
-    sd), the model cannot separate the two regions; then take the region with more observations within
-    0.1, and the highest posterior mean inside it. This is what settles F3.
+    The posterior mean and sd at that point are shown alongside it, with the point the model rates
+    highest, so a noisy function's answer can be read against what the model thinks of it.
     """
     answers = []
     for f, m in models.items():
         X, y = m.X, m.y
         mu, sd = m.predict(X)
         i_obs, i_mean = int(np.argmax(y)), int(np.argmax(mu))
-
-        def near(j):
-            return np.linalg.norm(X - X[j], axis=1) < 0.1
-
-        if f not in NOISY:
-            pick, why = i_obs, "deterministic: best measured value"
-        else:
-            tied = np.where(mu >= mu[i_mean] - 0.25 * m.noise_sd)[0]
-            rivals = [int(j) for j in tied if not near(i_mean)[j]]
-            if not rivals:
-                pick, why = i_mean, "noisy: highest posterior mean"
-            else:
-                region = max([i_mean] + rivals, key=lambda j: int(near(j).sum()))
-                inside = np.where(near(region))[0]
-                pick = int(inside[np.argmax(mu[inside])])
-                why = (f"noisy: posterior mean tied between regions (within {0.25 * m.noise_sd:.2g}); "
-                       f"took the region with more data ({int(near(region).sum())} points within 0.1)")
-        answers.append({"function": f, "answer": "-".join(f"{v:.6f}" for v in X[pick]), "observed y": y[pick],
-                        "posterior mean": mu[pick], "posterior sd": sd[pick], "best observed y": y[i_obs],
-                        "reason": why})
+        why = "best measured value" + (" (noisy function)" if f in NOISY else "")
+        answers.append({"function": f, "answer": "-".join(f"{v:.6f}" for v in X[i_obs]), "observed y": y[i_obs],
+                        "posterior mean": mu[i_obs], "posterior sd": sd[i_obs],
+                        "model's top point": "-".join(f"{v:.6f}" for v in X[i_mean]), "reason": why})
     return pd.DataFrame(answers).set_index("function")

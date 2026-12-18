@@ -182,12 +182,12 @@ def test_forecast_check_matches_logged_queries():
     assert fc["as logged"].all()                  # every submitted query is the one whose forecast was logged
 
 
-def test_final_answers_settles_f3_on_the_well_sampled_region():
+def test_final_answers_are_the_best_measured_values():
     from bbo import model_options
     from bbo.report import final_answers
     from bbo.surrogate import Surrogate
     cfg = load_config()
-    models = {f: Surrogate(DIMS[f], **model_options(cfg[f])).fit(*get_dataset(f)) for f in (3, 5)}
+    models = {f: Surrogate(DIMS[f], **model_options(cfg[f])).fit(*get_dataset(f)) for f in (3, 5, 6)}
     fa = final_answers(models)
-    assert float(fa.loc[3, "answer"].split("-")[2]) > 0.8              # x3 ~0.865, not the W5 point at 0.40
-    assert fa.loc[5, "observed y"] == get_dataset(5)[1].max()           # deterministic: best measured value
+    for f in (3, 5, 6):                                                 # noisy or not: best measured value
+        assert fa.loc[f, "observed y"] == get_dataset(f)[1].max()
