@@ -1,4 +1,5 @@
-# One-command tasks. Run `make setup` once, then e.g. `make test` or `make suggest WEEK=13`.
+# One-command tasks. Run `make setup` once, then e.g. `make test` or `make notebook`.
+# The challenge is complete (13 rounds); `suggest` and `log` are how each week's queries were produced.
 PY ?= python
 WEEK ?=
 
@@ -16,11 +17,11 @@ test:           ## run the test suite
 notebook:       ## re-execute the analysis notebook in place (also refreshes figures/progress.png)
 	cd notebooks && $(PY) -m jupyter nbconvert --to notebook --execute --inplace bbo_capstone.ipynb
 
-suggest:        ## print next week's queries: make suggest WEEK=13
+suggest:        ## print the queries for week N from the data before it: make suggest WEEK=N
 	@test -n "$(WEEK)" || (echo "usage: make suggest WEEK=N" && exit 1)
 	$(PY) scripts/suggest_next.py --week $(WEEK)
 
-log:            ## print and log next week's queries to data/predictions_log.csv
+log:            ## print and log week N's queries to data/predictions_log.csv
 	@test -n "$(WEEK)" || (echo "usage: make log WEEK=N" && exit 1)
 	$(PY) scripts/suggest_next.py --week $(WEEK) --log
 
