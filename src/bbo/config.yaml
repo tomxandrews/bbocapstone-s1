@@ -1,4 +1,5 @@
-# Per-function settings for the next query. Edit these each week and record why.
+# Per-function settings for the next query, edited each week with the reason recorded.
+# Frozen as used for Week 13, the final round; CI (scripts/check_predictions.py) confirms they reproduce the logged queries.
 # acquisition: ucb | ei | max_mean | max_sd | maximin
 # bounds: [lo, hi] applied to every input, to keep the search off the edges
 # trust_region: search only within `radius` of `centre` (best_mean or best_observed)

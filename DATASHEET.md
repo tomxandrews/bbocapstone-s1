@@ -8,17 +8,17 @@ The data records a sequential optimisation of eight black-box functions under a 
 
 ## Composition
 
-| Function | Inputs | Starter points | Weekly queries (W1–W12) | Total | Output range observed |
+| Function | Inputs | Starter points | Weekly queries (W1–W13) | Total | Output range observed |
 | --- | --- | --- | --- | --- | --- |
-| F1 | 2 | 10 | 12 | 22 | -0.0036 to ~1e-11 |
-| F2 | 2 | 10 | 12 | 22 | -0.066 to 0.670 |
-| F3 | 3 | 15 | 12 | 27 | -0.399 to -0.027 |
-| F4 | 4 | 30 | 12 | 42 | -32.6 to 0.233 |
-| F5 | 4 | 20 | 12 | 32 | 0.11 to 8662.4 |
-| F6 | 5 | 20 | 12 | 32 | -2.57 to -0.251 |
-| F7 | 6 | 30 | 12 | 42 | 0.001 to 2.623 |
-| F8 | 8 | 40 | 12 | 52 | 5.59 to 9.965 |
-| **Total** | | **175** | **96** | **271** | |
+| F1 | 2 | 10 | 13 | 23 | -0.0066 to ~1e-11 |
+| F2 | 2 | 10 | 13 | 23 | -0.066 to 0.670 |
+| F3 | 3 | 15 | 13 | 28 | -0.399 to -0.027 |
+| F4 | 4 | 30 | 13 | 43 | -32.6 to 0.233 |
+| F5 | 4 | 20 | 13 | 33 | 0.11 to 8662.4 |
+| F6 | 5 | 20 | 13 | 33 | -2.57 to -0.251 |
+| F7 | 6 | 30 | 13 | 43 | 0.001 to 2.639 |
+| F8 | 8 | 40 | 13 | 53 | 5.59 to 9.965 |
+| **Total** | | **175** | **104** | **279** | |
 
 Files:
 
@@ -36,7 +36,7 @@ Known properties:
 
 ## Collection
 
-The starter points came with the challenge. Each weekly point was chosen from the data available at the time (GP suggestions plus judgement; see MODEL_CARD.md and REFLECTIONS.md), submitted through the course portal, and recorded with the processing timestamp (for Week 12, the time the results were received, 11 December 2026; the portal message gave no processing time). Collection ran from 4 October 2026 (Week 1) to 11 December 2026 (Week 12). One round remains.
+The starter points came with the challenge. Each weekly point was chosen from the data available at the time (GP suggestions plus judgement; see MODEL_CARD.md and REFLECTIONS.md), submitted through the course portal, and recorded with the processing timestamp (for Weeks 12 and 13, the time the results were received; the portal message gave no processing time). Collection ran from 4 October 2026 (Week 1) to 14 December 2026 (Week 13), the final round. The dataset is complete.
 
 ## Uses
 
@@ -44,4 +44,4 @@ Suitable for re-running this project's analysis, for teaching small-budget Bayes
 
 ## Distribution and maintenance
 
-Published in this repository under the MIT License. I append each week's results to `data/submissions_log.csv` and record the change in the commit history.
+Published in this repository under the MIT License. Each week's results were appended to `data/submissions_log.csv`, with the change in the commit history. The challenge has ended, so no more rows will be added.

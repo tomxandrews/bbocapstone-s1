@@ -1,5 +1,7 @@
 # Weekly reflections
 
+For the summary of what worked, what didn't and what I would change, skip to the [Conclusions](#conclusions).
+
 One entry per round, condensed from the reflections I submitted each week, plus a **Looking back** note wherever later data showed an original claim was wrong. Exact queries and outputs are in [`data/submissions_log.csv`](data/submissions_log.csv). From Week 12, each query's forecast and reason are in [`data/predictions_log.csv`](data/predictions_log.csv).
 
 ## What each query was doing
